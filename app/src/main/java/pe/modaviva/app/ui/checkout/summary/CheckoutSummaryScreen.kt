@@ -286,7 +286,7 @@ private fun AvisosRevalidacionCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f),
+            containerColor = MaterialTheme.colorScheme.errorContainer,
         ),
         shape = RoundedCornerShape(12.dp),
     ) {
@@ -295,7 +295,7 @@ private fun AvisosRevalidacionCard(
                 Icon(
                     imageVector = Icons.Outlined.WarningAmber,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error,
+                    tint = MaterialTheme.colorScheme.onErrorContainer,
                     modifier = Modifier.size(20.dp),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -303,7 +303,7 @@ private fun AvisosRevalidacionCard(
                     text = "Aviso sobre tu pedido",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.error,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
@@ -508,7 +508,7 @@ private fun ModalidadEntregaSection(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f),
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
                         ),
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
@@ -516,7 +516,7 @@ private fun ModalidadEntregaSection(
                                 text = "Sin stock suficiente",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.error,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(

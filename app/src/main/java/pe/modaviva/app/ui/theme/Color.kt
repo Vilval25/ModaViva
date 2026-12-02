@@ -15,8 +15,10 @@ val tertiaryContainerLight = Color(0xFFB5502D)
 val onTertiaryContainerLight = Color(0xFFFFF0EB)
 val errorLight = Color(0xFF900708)
 val onErrorLight = Color(0xFFFFFFFF)
-val errorContainerLight = Color(0xFFB3261E)
-val onErrorContainerLight = Color(0xFFFFCBC4)
+// Fondo claro con texto oscuro (estándar de Material 3): con el rojo fuerte
+// anterior, los avisos de error con transparencia quedaban rosado sobre rosado.
+val errorContainerLight = Color(0xFFFFDAD6)
+val onErrorContainerLight = Color(0xFF690005)
 val backgroundLight = Color(0xFFFDF8F8)
 val onBackgroundLight = Color(0xFF1C1B1B)
 val surfaceLight = Color(0xFFFDF8F7)

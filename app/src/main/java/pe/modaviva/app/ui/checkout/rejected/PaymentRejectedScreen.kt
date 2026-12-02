@@ -72,7 +72,7 @@ fun PaymentRejectedScreen(
                 Icon(
                     imageVector = Icons.Default.Close,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error,
+                    tint = MaterialTheme.colorScheme.onErrorContainer,
                     modifier = Modifier.size(44.dp),
                 )
             }
@@ -94,7 +94,7 @@ fun PaymentRejectedScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f),
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
                 ),
             ) {
                 Column(
