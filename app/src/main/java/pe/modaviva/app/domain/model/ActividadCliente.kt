@@ -37,6 +37,15 @@ data class ResumenMensualActividad(
     val prendasCompradasConPrueba: Int,
 )
 
+/** Prenda comprada en el rango, para la tira "Tus compras" (HU-25). */
+data class PrendaComprada(
+    val codigo: String,
+    val nombre: String,
+    val fotoUrl: String,
+    val talla: String,
+    val fechaEpochMillis: Long,
+)
+
 /**
  * Métricas agregadas del dashboard personal del cliente para el rango elegido.
  */
@@ -51,6 +60,8 @@ data class DashboardActividadResumen(
     val totalPrendasCompradas: Int = 0,
     val totalPrendasCompradasConPrueba: Int = 0,
     val pedidosAnuladosExcluidos: Int = 0,
+    /** Lo comprado en el rango, de lo más reciente a lo más antiguo. */
+    val prendasCompradas: List<PrendaComprada> = emptyList(),
     val sinDatosEnRango: Boolean = true,
 ) {
     val porcentajeConversionProbador: Int

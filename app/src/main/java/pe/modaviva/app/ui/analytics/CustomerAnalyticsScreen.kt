@@ -27,6 +27,7 @@ import pe.modaviva.app.ui.analytics.components.AnalyticsKpiGrid
 import pe.modaviva.app.ui.analytics.components.AnalyticsVicoCharts
 import pe.modaviva.app.ui.components.MvEmptyState
 import pe.modaviva.app.ui.components.MvScreen
+import pe.modaviva.app.ui.analytics.components.AnalyticsTusCompras
 
 /**
  * Pantalla independiente Perfil > Mi actividad (HU-25).
@@ -35,6 +36,8 @@ import pe.modaviva.app.ui.components.MvScreen
 fun CustomerAnalyticsScreen(
     onBack: () -> Unit,
     onExploreClick: () -> Unit,
+    onProbadorClick: () -> Unit,
+    onPrendaClick: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CustomerAnalyticsViewModel = hiltViewModel(),
 ) {
@@ -45,6 +48,8 @@ fun CustomerAnalyticsScreen(
     ) { padding ->
         AnalyticsDashboardContent(
             onExploreClick = onExploreClick,
+            onProbadorClick = onProbadorClick,
+            onPrendaClick = onPrendaClick,
             viewModel = viewModel,
             modifier = Modifier
                 .fillMaxSize()
@@ -60,6 +65,8 @@ fun CustomerAnalyticsScreen(
 @Composable
 fun AnalyticsDashboardContent(
     onExploreClick: () -> Unit,
+    onProbadorClick: () -> Unit,
+    onPrendaClick: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CustomerAnalyticsViewModel = hiltViewModel(),
 ) {
@@ -114,7 +121,14 @@ fun AnalyticsDashboardContent(
                     }
                 } else {
                     item(key = "kpis") {
-                        AnalyticsKpiGrid(resumen = state.resumen)
+                        AnalyticsKpiGrid(resumen = state.resumen, onProbadorClick = onProbadorClick)
+                    }
+
+                    item(key = "compras") {
+                        AnalyticsTusCompras(
+                            prendas = state.resumen.prendasCompradas,
+                            onPrendaClick = onPrendaClick,
+                        )
                     }
 
                     item(key = "graficos") {

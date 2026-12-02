@@ -218,4 +218,36 @@ class ComputeCustomerDashboardUseCaseTest {
         assertEquals(0.0, resumen.meses[0].montoComprado, 0.01)
         assertEquals(389.90, resumen.meses[3].montoComprado, 0.01)
     }
+
+    @Test
+    fun `Tus compras lista lo comprado en el rango, lo mas reciente primero y sin anulados`() {
+        val pedidos = listOf(
+            pedidoBase(
+                id = "p1",
+                estado = EstadoPedido.ENTREGADO,
+                creadoEnMillis = epoch(2026, 10, 5),
+                total = 100.0,
+                items = listOf(ItemPedido("A1", "A1", "Blusa", "a1.jpg", "M", 1, 100.0, 100.0)),
+            ),
+            pedidoBase(
+                id = "p2",
+                estado = EstadoPedido.ANULADO,
+                creadoEnMillis = epoch(2026, 11, 5),
+                total = 200.0,
+                items = listOf(ItemPedido("A2", "A2", "Casaca", "a2.jpg", "L", 1, 200.0, 200.0)),
+            ),
+            pedidoBase(
+                id = "p3",
+                estado = EstadoPedido.APROBADO,
+                creadoEnMillis = epoch(2026, 12, 1),
+                total = 300.0,
+                items = listOf(ItemPedido("A3", "A3", "Vestido", "a3.jpg", "S", 1, 300.0, 300.0)),
+            ),
+        )
+
+        val resumen = useCase(pedidos, emptyMap(), emptyList(), null, null, zona)
+
+        assertEquals(listOf("Vestido", "Blusa"), resumen.prendasCompradas.map { it.nombre })
+        assertEquals("a3.jpg", resumen.prendasCompradas.first().fotoUrl)
+    }
 }
