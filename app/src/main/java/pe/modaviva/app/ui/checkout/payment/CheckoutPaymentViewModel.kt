@@ -21,6 +21,7 @@ import pe.modaviva.app.domain.repository.OrderRepository
 import pe.modaviva.app.domain.repository.SessionRepository
 import java.util.UUID
 import javax.inject.Inject
+import pe.modaviva.app.domain.model.DatosBilletera
 
 data class CheckoutPaymentUiState(
     val medioSeleccionado: TipoMedioPago = TipoMedioPago.TARJETA_CREDITO,
@@ -32,6 +33,9 @@ data class CheckoutPaymentUiState(
     val cvv: String = "",
     val titular: String = "",
     val guardarTarjetaParaProximas: Boolean = true,
+    /** Billetera (HU-21 CA-11): el celular se propone con el del perfil. */
+    val celularBilletera: String = "",
+    val codigoBilletera: String = "",
     val subtotal: Double = 0.0,
     val descuentoTotal: Double = 0.0,
     val costoEnvio: Double = 0.0,
@@ -73,6 +77,7 @@ class CheckoutPaymentViewModel @Inject constructor(
                 total = tot,
                 cupon = cup,
                 titular = titularDefault,
+                celularBilletera = profile?.telefono?.filter { c -> c.isDigit() }?.takeLast(9).orEmpty(),
             )
         }
 
@@ -127,6 +132,14 @@ class CheckoutPaymentViewModel @Inject constructor(
         _uiState.update { it.copy(titular = v.uppercase(), errorPago = null) }
     }
 
+    fun onCelularBilleteraChanged(v: String) {
+        _uiState.update { it.copy(celularBilletera = v.filter { c -> c.isDigit() }.take(9), errorPago = null) }
+    }
+
+    fun onCodigoBilleteraChanged(v: String) {
+        _uiState.update { it.copy(codigoBilletera = v.filter { c -> c.isDigit() }.take(6), errorPago = null) }
+    }
+
     fun onGuardarTarjetaToggle(v: Boolean) {
         _uiState.update { it.copy(guardarTarjetaParaProximas = v) }
     }
@@ -134,7 +147,14 @@ class CheckoutPaymentViewModel @Inject constructor(
     /** Cierra la pantalla de rechazo y vuelve a elegir medio de pago, sin la tarjeta rechazada. */
     fun intentarConOtroMedio() {
         _uiState.update {
-            it.copy(rechazoMotivo = null, rechazoMedio = null, numeroTarjeta = "", vencimiento = "", cvv = "")
+            it.copy(
+                rechazoMotivo = null,
+                rechazoMedio = null,
+                numeroTarjeta = "",
+                vencimiento = "",
+                cvv = "",
+                codigoBilletera = "",
+            )
         }
     }
 
@@ -157,6 +177,13 @@ class CheckoutPaymentViewModel @Inject constructor(
 
         if (medio.esTarjeta && !usaTarjetaNueva && tarjetaGuardadaId == null) {
             _uiState.update { it.copy(errorPago = "Selecciona una tarjeta para pagar.") }
+            return
+        }
+        val usaBilletera = medio == TipoMedioPago.BILLETERA_ELECTRONICA
+        if (usaBilletera && (s.celularBilletera.length != 9 || s.codigoBilletera.length != 6)) {
+            _uiState.update {
+                it.copy(errorPago = "Ingresa tu celular de 9 dígitos y el código de aprobación de 6 dígitos de tu app.")
+            }
             return
         }
 
@@ -210,6 +237,7 @@ class CheckoutPaymentViewModel @Inject constructor(
                     )
                 } else null,
                 guardarTarjeta = usaTarjetaNueva && s.guardarTarjetaParaProximas,
+                billetera = if (usaBilletera) DatosBilletera(s.celularBilletera, s.codigoBilletera) else null,
                 prendasProbadas = codigosProbados,
                 totalEsperado = s.total,
             )
@@ -217,12 +245,15 @@ class CheckoutPaymentViewModel @Inject constructor(
             orderRepository.pagarPedido(solicitud)
                 .onSuccess { resultado ->
                     when (resultado) {
-                        is ResultadoPago.Aprobado, is ResultadoPago.Pendiente -> {
-                            val pedidoId = (resultado as? ResultadoPago.Aprobado)?.pedidoId
-                                ?: (resultado as ResultadoPago.Pendiente).pedidoId
+                        is ResultadoPago.Aprobado -> {
                             checkoutSessionRepository.limpiarDestino()
                             _uiState.update {
-                                it.copy(procesandoPago = false, pedidoConfirmadoId = pedidoId, cvv = "")
+                                it.copy(
+                                    procesandoPago = false,
+                                    pedidoConfirmadoId = resultado.pedidoId,
+                                    cvv = "",
+                                    codigoBilletera = "",
+                                )
                             }
                         }
                         is ResultadoPago.Rechazado -> {
@@ -232,12 +263,14 @@ class CheckoutPaymentViewModel @Inject constructor(
                                 usaTarjetaNueva -> "${medio.titulo} •••• ${s.numeroTarjeta.takeLast(4)}"
                                 tarjetaGuardadaId != null -> s.tarjetasGuardadas
                                     .firstOrNull { it.id == tarjetaGuardadaId }?.etiquetaResumen ?: medio.titulo
+                                usaBilletera -> "Yape / Plin ••• ${s.celularBilletera.takeLast(3)}"
                                 else -> medio.titulo
                             }
                             _uiState.update {
                                 it.copy(
                                     procesandoPago = false,
                                     cvv = "",
+                                    codigoBilletera = "",
                                     rechazoMotivo = resultado.motivo,
                                     rechazoMedio = medioIntentado,
                                 )

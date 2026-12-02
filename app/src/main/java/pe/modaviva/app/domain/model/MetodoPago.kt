@@ -90,14 +90,24 @@ data class SolicitudPago(
     val tarjetaGuardadaId: String? = null,
     val tarjetaNueva: DatosTarjetaNueva? = null,
     val guardarTarjeta: Boolean = false,
+    /** Billetera electrónica (HU-21 CA-11): celular y código de aprobación de su app. */
+    val billetera: DatosBilletera? = null,
     val prendasProbadas: List<String> = emptyList(),
     /** Total mostrado en 'Pagar S/ X'; el servidor no cobra si su cálculo es distinto. */
     val totalEsperado: Double? = null,
 )
 
-/** Respuesta de la pasarela y del servidor al intentar pagar. */
+/** Datos para pagar con Yape / Plin; no se guardan en ningún lado. */
+data class DatosBilletera(
+    val celular: String,
+    val codigo: String,
+)
+
+/**
+ * Respuesta de la pasarela y del servidor al intentar pagar. Los 3 medios se
+ * aprueban o rechazan en el momento: no hay pedidos pendientes de pago.
+ */
 sealed interface ResultadoPago {
     data class Aprobado(val pedidoId: String, val numeroPedido: String) : ResultadoPago
-    data class Pendiente(val pedidoId: String, val numeroPedido: String) : ResultadoPago
     data class Rechazado(val motivo: String) : ResultadoPago
 }
