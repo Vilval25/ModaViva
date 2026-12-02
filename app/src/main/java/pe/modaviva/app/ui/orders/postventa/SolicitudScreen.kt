@@ -85,6 +85,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import pe.modaviva.app.R
+import androidx.compose.foundation.layout.navigationBarsPadding
 
 /** HU-24 — Pantalla completa para solicitar un cambio o una devolución. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -159,7 +160,7 @@ fun SolicitudScreen(
         },
         bottomBar = {
             Surface(tonalElevation = 3.dp, shadowElevation = 8.dp) {
-                Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp)) {
                     state.error?.let { MensajeError(it) }
                     if (state.enviando) {
                         LinearProgressIndicator(
