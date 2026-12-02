@@ -61,8 +61,6 @@ class CalculateNearestStoreForCartUseCase @Inject constructor() {
             )
         }
 
-        // Si el stock global alcanza, todas las tiendas pueden entregar el pedido:
-        // "Disponible hoy" si esa sede tiene todo; "Disponible en 24–48 h" si requiere reposición/traslado.
         val tiendasEvaluadas = tiendas.map { tienda ->
             val disponibleHoy = cartItems.all { item ->
                 val stockEnTienda = stocksMap[item.varianteId]?.porTienda?.get(tienda.id) ?: 0
@@ -85,10 +83,18 @@ class CalculateNearestStoreForCartUseCase @Inject constructor() {
             )
         }
 
-        val tiendasOrdenadas = tiendasEvaluadas.sortedWith(
-            compareByDescending<TiendaCartConDistancia> { it.disponibleHoy }
-                .thenBy { it.distanciaKm ?: Double.MAX_VALUE },
-        )
+        // HU-20 CA-08: solo las tiendas que tienen todo el carrito; crearPedido descuenta
+        // el stock únicamente de la tienda elegida, así que otra tienda no podría entregarlo.
+        // CA-09: de la más cercana a la más lejana (sin ubicación, en el orden de siempre).
+        val tiendasOrdenadas = tiendasEvaluadas
+            .filter { it.disponibleHoy }
+            .sortedBy { it.distanciaKm ?: Double.MAX_VALUE }
+        if (tiendasOrdenadas.isEmpty()) {
+            return ResultadoTiendasRecojo(
+                requiereCoordenadasParaDistancia = !destinoTieneCoordenadas,
+                hayStockSuficiente = false,
+            )
+        }
 
         val tiendaRecomendada = tiendasOrdenadas.firstOrNull()?.copy(esRecomendada = true)
         val listaConRecomendada = tiendasOrdenadas.map { t ->
