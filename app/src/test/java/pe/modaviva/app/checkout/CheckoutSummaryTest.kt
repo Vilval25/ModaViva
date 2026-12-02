@@ -42,6 +42,7 @@ import pe.modaviva.app.domain.repository.TiendaRepository
 import pe.modaviva.app.domain.usecase.CalculateNearestStoreForCartUseCase
 import pe.modaviva.app.domain.model.DireccionEntrega
 import pe.modaviva.app.domain.repository.DireccionRepository
+import pe.modaviva.app.domain.repository.UbicacionRepository
 
 
 /**
@@ -88,6 +89,7 @@ class CheckoutSummaryTest {
             tiendaRepository = FakeTiendaRepository(),
             calculateNearestStoreForCartUseCase = CalculateNearestStoreForCartUseCase(),
             direccionRepository = fakeDireccionRepo,
+            ubicacionRepository = SinUbicacion,
             reloj = relojFijo,
         )
     }
@@ -373,6 +375,12 @@ class CheckoutSummaryTest {
         assertEquals("san-isidro", vm.uiState.value.distritoSeleccionado?.id)
         assertEquals(8.0, vm.uiState.value.costoEnvio, 0.01)
         assertEquals("Av. Grau 123", sessionRepo.destinoActual.value?.direccion)
+    }
+
+    /** Sin permiso de ubicación: las tiendas se listan sin distancia (HU-20 CA-09). */
+    private object SinUbicacion : UbicacionRepository {
+        override fun tienePermiso() = false
+        override suspend fun ubicacionActual(): Pair<Double, Double>? = null
     }
 
     private class FakeTiendaRepository : TiendaRepository {

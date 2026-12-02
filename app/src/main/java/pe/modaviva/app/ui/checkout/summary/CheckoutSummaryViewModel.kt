@@ -34,6 +34,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.withTimeoutOrNull
 import pe.modaviva.app.domain.model.aDestinoEntrega
 import pe.modaviva.app.domain.repository.DireccionRepository
+import pe.modaviva.app.domain.repository.UbicacionRepository
 
 @HiltViewModel
 class CheckoutSummaryViewModel @Inject constructor(
@@ -45,6 +46,7 @@ class CheckoutSummaryViewModel @Inject constructor(
     private val tiendaRepository: TiendaRepository,
     private val calculateNearestStoreForCartUseCase: CalculateNearestStoreForCartUseCase,
     private val direccionRepository: DireccionRepository,
+    private val ubicacionRepository: UbicacionRepository,
     private val reloj: Clock,
 ) : ViewModel() {
 
@@ -78,7 +80,7 @@ class CheckoutSummaryViewModel @Inject constructor(
             val stocks = stockRepository.observeStocks().first()
             val tiendas = tiendaRepository.observarTiendas().first()
 
-            val resultadoRecojo = calculateNearestStoreForCartUseCase(cartItems, stocks, tiendas, destinoSesion)
+            val resultadoRecojo = calculateNearestStoreForCartUseCase(cartItems, stocks, tiendas, origenRecojo())
             val tiendaIdGuardada = checkoutSessionRepository.tiendaRecojoId.value
             val tiendaSeleccionada = resultadoRecojo.tiendasElegibles.firstOrNull { it.tienda.id == tiendaIdGuardada }
                 ?: resultadoRecojo.tiendaRecomendada
@@ -98,6 +100,7 @@ class CheckoutSummaryViewModel @Inject constructor(
                     tiendasRecojoElegibles = resultadoRecojo.tiendasElegibles,
                     tiendaRecojoSeleccionada = tiendaSeleccionada,
                     hayStockSuficienteRecojo = resultadoRecojo.hayStockSuficiente,
+                    pedirPermisoUbicacion = !ubicacionRepository.tienePermiso(),
                 )
             }
 
@@ -115,8 +118,7 @@ class CheckoutSummaryViewModel @Inject constructor(
                 val cartItems = cartRepository.items.first()
                 val stocks = stockRepository.observeStocks().first()
                 val tiendas = tiendaRepository.observarTiendas().first()
-                val destinoSesion = checkoutSessionRepository.destinoActual.value
-                val resultadoRecojo = calculateNearestStoreForCartUseCase(cartItems, stocks, tiendas, destinoSesion)
+                val resultadoRecojo = calculateNearestStoreForCartUseCase(cartItems, stocks, tiendas, origenRecojo())
                 val tiendaIdGuardada = checkoutSessionRepository.tiendaRecojoId.value
                 val tiendaSeleccionada = resultadoRecojo.tiendasElegibles.firstOrNull { it.tienda.id == tiendaIdGuardada }
                     ?: resultadoRecojo.tiendaRecomendada
@@ -134,6 +136,7 @@ class CheckoutSummaryViewModel @Inject constructor(
                         tiendasRecojoElegibles = resultadoRecojo.tiendasElegibles,
                         tiendaRecojoSeleccionada = tiendaSeleccionada,
                         hayStockSuficienteRecojo = resultadoRecojo.hayStockSuficiente,
+                    pedirPermisoUbicacion = !ubicacionRepository.tienePermiso(),
                     )
                 }
                 recalcular()
@@ -142,6 +145,45 @@ class CheckoutSummaryViewModel @Inject constructor(
             viewModelScope.launch {
                 if (_uiState.value.distritoSeleccionado == null) usarDireccionPrincipal()
                 recalcular()
+            }
+        }
+    }
+
+    /** Ubicación del celular ya leída; se pide una sola vez por checkout. */
+    private var origenCliente: DestinoEntrega? = null
+
+    /**
+     * HU-20 CA-09: las tiendas se ordenan por cercanía al celular. Sin permiso o sin
+     * señal se listan sin distancia y el flujo continúa.
+     */
+    private suspend fun origenRecojo(): DestinoEntrega? {
+        if (origenCliente == null && ubicacionRepository.tienePermiso()) {
+            origenCliente = withTimeoutOrNull(5_000) { ubicacionRepository.ubicacionActual() }
+                ?.let { (lat, lng) -> DestinoEntrega(tipo = TipoDestino.UBICACION_ACTUAL_GPS, lat = lat, lng = lng) }
+        }
+        return origenCliente
+    }
+
+    /** Respuesta al permiso de ubicación: si se concede, se reordenan las tiendas. */
+    fun onPermisoUbicacionRespondido(concedido: Boolean) {
+        _uiState.update { it.copy(pedirPermisoUbicacion = false) }
+        if (!concedido) return
+        viewModelScope.launch {
+            val resultado = calculateNearestStoreForCartUseCase(
+                cartRepository.items.first(),
+                stockRepository.observeStocks().first(),
+                tiendaRepository.observarTiendas().first(),
+                origenRecojo(),
+            )
+            val actual = _uiState.value.tiendaRecojoSeleccionada?.tienda?.id
+            val seleccion = resultado.tiendasElegibles.firstOrNull { it.tienda.id == actual }
+                ?: resultado.tiendaRecomendada
+            _uiState.update {
+                it.copy(
+                    tiendasRecojoElegibles = resultado.tiendasElegibles,
+                    tiendaRecojoSeleccionada = seleccion,
+                    hayStockSuficienteRecojo = resultado.hayStockSuficiente,
+                )
             }
         }
     }
