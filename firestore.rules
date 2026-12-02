@@ -46,26 +46,24 @@ service cloud.firestore {
           && request.resource.data.cantidad <= 99;
       }
 
+      // Pedidos (HU-21, HU-23). Solo los escriben las Cloud Functions:
+      // crearPedido al aprobarse el pago y seguirPedido al cambiar de estado
+      // (el back-office usa la consola o seed/pedido-estado.mjs). Si la app
+      // pudiera escribirlos, un cliente podría aprobar un pedido sin pagar.
       match /pedidos/{pedidoId} {
-        allow read, write: if isOwner(uid);
+        allow read: if isOwner(uid);
+        allow write: if false;
       }
 
-      // Tarjetas guardadas (HU-21 CA-03, CA-04). Las registra la pasarela del
-      // servidor (Cloud Functions). La app solo puede leerlas, eliminarlas y
-      // cambiar cuál es la predeterminada; los datos de demostración solo
-      // pueden traer marca, últimos 4, vencimiento y token (nunca PAN ni CVV).
+      // Tarjetas guardadas (HU-21 CA-03, CA-04). Solo las registra la pasarela
+      // del servidor (Cloud Functions). La app solo puede leerlas, eliminarlas y
+      // cambiar cuál es la predeterminada.
       match /metodosPago/{tarjetaId} {
         allow read, delete: if isOwner(uid);
         allow update: if isOwner(uid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['esPredeterminada'])
           && request.resource.data.esPredeterminada is bool;
-        allow create: if isOwner(uid)
-          && request.resource.data.keys().hasOnly(['marca', 'ultimos4', 'vencimiento', 'titular',
-               'tipo', 'tokenPasarela', 'esPredeterminada', 'creadoEn'])
-          && request.resource.data.ultimos4 is string
-          && request.resource.data.ultimos4.matches('^[0-9]{4}$')
-          && request.resource.data.tokenPasarela is string
-          && request.resource.data.tokenPasarela.matches('^tok_.*');
+        allow create: if false;
       }
 
       // Solicitudes de cambio o devolución (HU-24). El cliente solo las crea
