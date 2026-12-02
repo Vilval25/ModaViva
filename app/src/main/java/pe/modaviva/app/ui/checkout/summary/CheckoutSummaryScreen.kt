@@ -583,7 +583,8 @@ private fun ModalidadEntregaSection(
                                     Spacer(modifier = Modifier.height(2.dp))
                                     if (tiendaCart.tienda.direccion.isNotBlank()) {
                                         Text(
-                                            text = "${tiendaCart.tienda.direccion}, ${tiendaCart.tienda.distrito}",
+                                            // La dirección ya trae el distrito; `distrito` es el código interno (san-isidro).
+                                            text = tiendaCart.tienda.direccion,
                                             style = MaterialTheme.typography.bodySmall,
                                             color = if (esElegida) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
