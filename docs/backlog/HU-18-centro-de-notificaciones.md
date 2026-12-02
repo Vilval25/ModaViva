@@ -16,7 +16,7 @@
 
 ## Descripción funcional
 
-La pantalla Notificaciones se abre desde el ícono de la barra superior de Inicio y reúne todos los avisos que la app envía al cliente: imagen del probador lista (HU-12), constancia de eliminación de foto (HU-17) y, en el sprint 3, pago, vencimiento, cambios de estado de pedidos y solicitudes (HU-21 a HU-24). Cada aviso se guarda en Firestore y, si corresponde, también llega como notificación push. El ícono muestra cuántos avisos no se han leído.
+La pantalla Notificaciones se abre desde el ícono de la barra superior de Inicio y reúne todos los avisos que la app envía al cliente: imagen del probador lista (HU-12), constancia de eliminación de foto (HU-17) y, en el sprint 3, pago, cambios de estado de pedidos y solicitudes (HU-21, HU-23 y HU-24). Cada aviso se guarda en Firestore y, si corresponde, también llega como notificación push. El ícono muestra cuántos avisos no se han leído.
 
 ## Pantallas
 
