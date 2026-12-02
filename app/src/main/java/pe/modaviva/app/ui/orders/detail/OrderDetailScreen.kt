@@ -161,7 +161,7 @@ fun OrderDetailScreen(
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    // Estado y Simulador Demo de Transiciones
+                    // Estado actual (HU-23 CA-03). Lo cambia el back-office, nunca la app.
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
@@ -169,68 +169,19 @@ fun OrderDetailScreen(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
                         ),
                     ) {
-                        Column(modifier = Modifier.padding(14.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    text = "Estado actual:",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                                ChipEstadoPedido(estado = p.estado)
-                            }
-
-                            // Simulador de estados para la presentación y evaluación
-                            Spacer(modifier = Modifier.height(10.dp))
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                             Text(
-                                text = "Simulador de estados (para jurado / presentación):",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
+                                text = "Estado actual:",
+                                style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                             )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                listOf(
-                                    EstadoPedido.APROBADO,
-                                    EstadoPedido.EN_PREPARACION,
-                                    EstadoPedido.DESPACHADO,
-                                    EstadoPedido.ENTREGADO,
-                                ).forEach { est ->
-                                    val activo = p.estado == est
-                                    Surface(
-                                        shape = RoundedCornerShape(8.dp),
-                                        color = if (activo) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                                        border = androidx.compose.foundation.BorderStroke(
-                                            1.dp,
-                                            if (activo) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                                        ),
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .clickable { viewModel.cambiarEstadoDemo(est) },
-                                    ) {
-                                        Text(
-                                            text = when (est) {
-                                                EstadoPedido.APROBADO -> "Aprob."
-                                                EstadoPedido.EN_PREPARACION -> "Prep."
-                                                EstadoPedido.DESPACHADO -> "Desp."
-                                                EstadoPedido.ENTREGADO -> "Entreg."
-                                                else -> est.name
-                                            },
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = if (activo) FontWeight.Bold else FontWeight.Normal,
-                                            color = if (activo) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                                            modifier = Modifier.padding(vertical = 6.dp),
-                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                        )
-                                    }
-                                }
-                            }
+                            ChipEstadoPedido(estado = p.estado)
                         }
                     }
 

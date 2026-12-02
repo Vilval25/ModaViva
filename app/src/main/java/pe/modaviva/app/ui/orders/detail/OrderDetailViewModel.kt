@@ -120,25 +120,6 @@ class OrderDetailViewModel @Inject constructor(
         }
     }
 
-    fun cambiarEstadoDemo(nuevoEstado: EstadoPedido) {
-        _uiState.update { it.copy(actualizando = true) }
-        viewModelScope.launch {
-            val res = orderRepository.avanzarEstadoDemo(pedidoId, nuevoEstado)
-            res.onSuccess {
-                _uiState.update {
-                    it.copy(
-                        actualizando = false,
-                        mensaje = "Estado actualizado a: ${nuevoEstado.etiqueta}",
-                    )
-                }
-            }.onFailure { err ->
-                _uiState.update {
-                    it.copy(actualizando = false, mensaje = err.message)
-                }
-            }
-        }
-    }
-
     fun limpiarMensaje() {
         _uiState.update { it.copy(mensaje = null) }
     }
