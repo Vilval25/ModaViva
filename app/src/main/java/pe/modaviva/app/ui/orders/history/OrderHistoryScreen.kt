@@ -58,17 +58,21 @@ import pe.modaviva.app.ui.components.MvSnackbarHost
 import pe.modaviva.app.ui.format.formatearSoles
 import pe.modaviva.app.ui.orders.components.ChipEstadoPedido
 import pe.modaviva.app.ui.format.formatearFechaHora
+import androidx.compose.runtime.saveable.rememberSaveable
 
 @Composable
 fun OrderHistoryScreen(
     onOrderClick: (String) -> Unit = {},
     onGoToHome: () -> Unit = {},
+    onGoToFitting: () -> Unit = {},
+    onPrendaClick: (String) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: OrderHistoryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    var seccionActiva by remember { mutableIntStateOf(0) }
+    // Se guarda para que, al volver de una prenda o un pedido, siga en la misma sección.
+    var seccionActiva by rememberSaveable { mutableIntStateOf(0) }
 
     LaunchedEffect(state.mensaje) {
         state.mensaje?.let {
@@ -113,6 +117,8 @@ fun OrderHistoryScreen(
                 if (seccionActiva == 1) {
                     AnalyticsDashboardContent(
                         onExploreClick = onGoToHome,
+                        onProbadorClick = onGoToFitting,
+                        onPrendaClick = onPrendaClick,
                         modifier = Modifier.weight(1f),
                     )
                 } else {
