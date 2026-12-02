@@ -18,7 +18,6 @@ import javax.inject.Inject
 data class OrderHistoryUiState(
     val pedidos: List<Pedido> = emptyList(),
     val cargando: Boolean = true,
-    val sembrando: Boolean = false,
     val mensaje: String? = null,
 )
 
@@ -38,29 +37,6 @@ class OrderHistoryViewModel @Inject constructor(
                     it.copy(
                         pedidos = lista,
                         cargando = false,
-                    )
-                }
-            }
-        }
-    }
-
-    fun sembrarDatosDemo() {
-        if (_uiState.value.sembrando) return
-        _uiState.update { it.copy(sembrando = true, mensaje = null) }
-        viewModelScope.launch {
-            val res = orderRepository.cargarDatosSemilla()
-            res.onSuccess { cant ->
-                _uiState.update {
-                    it.copy(
-                        sembrando = false,
-                        mensaje = "¡Se cargaron $cant pedidos de prueba exitosamente!",
-                    )
-                }
-            }.onFailure { err ->
-                _uiState.update {
-                    it.copy(
-                        sembrando = false,
-                        mensaje = "Error al cargar datos demo: ${err.message}",
                     )
                 }
             }

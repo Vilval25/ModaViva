@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.LocalShipping
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material3.Button
@@ -143,22 +142,6 @@ fun OrderHistoryScreen(
                                 ) {
                                     Text("Explorar catálogo")
                                 }
-                                Spacer(modifier = Modifier.height(8.dp))
-                                OutlinedButton(
-                                    onClick = viewModel::sembrarDatosDemo,
-                                    enabled = !state.sembrando,
-                                    modifier = Modifier.fillMaxWidth(0.8f),
-                                ) {
-                                    if (state.sembrando) {
-                                        CircularProgressIndicator(modifier = Modifier.size(16.dp))
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text("Cargando datos demo...")
-                                    } else {
-                                        Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text("Cargar pedidos demo (JSON)")
-                                    }
-                                }
                             }
                         }
                     }
@@ -169,25 +152,11 @@ fun OrderHistoryScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             item {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(
-                                        text = "${state.pedidos.size} pedidos registrados",
-                                        style = MaterialTheme.typography.titleSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                    OutlinedButton(
-                                        onClick = viewModel::sembrarDatosDemo,
-                                        enabled = !state.sembrando,
-                                    ) {
-                                        Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Text(if (state.sembrando) "Cargando..." else "Recargar Demo")
-                                    }
-                                }
+                                Text(
+                                    text = "${state.pedidos.size} pedidos registrados",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
                             }
 
                             items(state.pedidos, key = { it.id }) { pedido ->

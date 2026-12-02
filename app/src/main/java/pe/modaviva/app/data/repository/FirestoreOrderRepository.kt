@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.tasks.await
-import pe.modaviva.app.data.seed.PedidosSeedLoader
 import pe.modaviva.app.domain.model.DatosTarjetaNueva
 import pe.modaviva.app.domain.model.EstadoPedido
 import pe.modaviva.app.domain.model.HitoPedido
@@ -276,58 +275,6 @@ class FirestoreOrderRepository @Inject constructor(
         pedidoActualizado
     }
 
-    override suspend fun avanzarEstadoDemo(
-        pedidoId: String,
-        nuevoEstado: EstadoPedido,
-    ): Result<Pedido> = runCatching {
-        val uid = auth.currentUser?.uid ?: throw IllegalStateException("Usuario no autenticado")
-        val docRef = firestore.collection(CLIENTES).document(uid).collection(PEDIDOS).document(pedidoId)
-        val snapshot = docRef.get().await()
-        if (!snapshot.exists()) throw IllegalArgumentException("Pedido no encontrado")
-
-        val pedidoActual = mapearPedido(snapshot.id, snapshot.data!!)
-            ?: throw IllegalStateException("Error al leer datos del pedido")
-
-        val ahora = System.currentTimeMillis()
-        val (titulo, desc) = when (nuevoEstado) {
-            EstadoPedido.PENDIENTE -> "Reserva pendiente" to "Reserva temporal activa por 30 minutos."
-            EstadoPedido.APROBADO -> "Pago aprobado" to "Pago confirmado y stock asignado."
-            EstadoPedido.EN_PREPARACION -> "En preparación" to if (pedidoActual.esRecojoEnTienda) {
-                "¡Listo para recoger en tienda! Te esperamos en ${pedidoActual.tiendaRecojoNombre ?: "nuestra sede"}."
-            } else {
-                "Almacén central está empaquetando tus prendas."
-            }
-            EstadoPedido.DESPACHADO -> "Pedido despachado" to "En camino con Olva Courier (Guía: OLVA-${(ahora % 900000) + 100000}-PE)."
-            EstadoPedido.ENTREGADO -> "Pedido entregado" to if (pedidoActual.esRecojoEnTienda) {
-                "Recogido con éxito en ${pedidoActual.tiendaRecojoNombre ?: "tienda"}."
-            } else {
-                "Entregado en ${pedidoActual.direccionEntrega}."
-            }
-            EstadoPedido.ANULADO -> "Pedido anulado" to "Reserva liberada por falta de pago."
-        }
-
-        val nuevoHito = HitoPedido(
-            estado = nuevoEstado,
-            titulo = titulo,
-            descripcion = desc,
-            fechaEpochMillis = ahora,
-        )
-
-        val pedidoActualizado = pedidoActual.copy(
-            estado = nuevoEstado,
-            actualizadoEnMillis = ahora,
-            entregadoEnMillis = if (nuevoEstado == EstadoPedido.ENTREGADO) ahora else pedidoActual.entregadoEnMillis,
-            empresaTransporte = if (nuevoEstado == EstadoPedido.DESPACHADO && !pedidoActual.esRecojoEnTienda) "Olva Courier" else pedidoActual.empresaTransporte,
-            numeroSeguimiento = if (nuevoEstado == EstadoPedido.DESPACHADO && !pedidoActual.esRecojoEnTienda) "OLVA-${(ahora % 900000) + 100000}-PE" else pedidoActual.numeroSeguimiento,
-            listoParaRecoger = pedidoActual.esRecojoEnTienda && (nuevoEstado == EstadoPedido.EN_PREPARACION || nuevoEstado == EstadoPedido.ENTREGADO),
-            hitos = pedidoActual.hitos + nuevoHito,
-        )
-
-        docRef.set(pedidoAMap(pedidoActualizado), SetOptions.merge()).await()
-        avisarCambioDeEstado(pedidoActual, pedidoActualizado)
-        pedidoActualizado
-    }
-
     /** HU-18: aviso cuando un pedido cambia de estado (solo si el estado cambió). */
     private fun avisarCambioDeEstado(anterior: Pedido, actual: Pedido) {
         if (anterior.estado == actual.estado) return
@@ -405,46 +352,6 @@ class FirestoreOrderRepository @Inject constructor(
                 remaining.documents.first().reference.update("esPredeterminada", true).await()
             }
         }
-    }
-
-    override suspend fun cargarDatosSemilla(): Result<Int> = runCatching {
-        val uid = auth.currentUser?.uid ?: throw IllegalStateException("Usuario no autenticado")
-        val userProfile = sessionRepository.currentUser.value
-        val nombreCliente = userProfile?.let { "${it.nombres} ${it.apellidos}".trim() }.orEmpty()
-        val catalogo = catalogoRepository.prendas.first().associateBy { it.codigo }
-
-        val semilla = PedidosSeedLoader.cargarDesdeAssets(
-            context = context,
-            uidCliente = uid,
-            nombreCliente = nombreCliente,
-            catalogoPorCodigo = catalogo,
-        )
-
-        val batch = firestore.batch()
-        val pedidosCol = firestore.collection(CLIENTES).document(uid).collection(PEDIDOS)
-        val tarjetasCol = firestore.collection(CLIENTES).document(uid).collection(METODOS_PAGO)
-
-        for (tarjeta in semilla.tarjetas) {
-            tarjetasCol.document(tarjeta.id).set(
-                mapOf(
-                    "marca" to tarjeta.marca,
-                    "ultimos4" to tarjeta.ultimos4,
-                    "vencimiento" to tarjeta.vencimiento,
-                    "titular" to tarjeta.titular,
-                    "tipo" to tarjeta.tipo,
-                    "tokenPasarela" to tarjeta.tokenPasarela,
-                    "esPredeterminada" to tarjeta.esPredeterminada,
-                    "creadoEn" to FieldValue.serverTimestamp(),
-                ),
-                SetOptions.merge()
-            )
-        }
-
-        for (pedido in semilla.pedidos) {
-            pedidosCol.document(pedido.id).set(pedidoAMap(pedido), SetOptions.merge())
-        }
-
-        semilla.pedidos.size
     }
 
     @Suppress("UNCHECKED_CAST")
