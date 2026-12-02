@@ -24,3 +24,4 @@ export { registrarTarjeta } from "./pasarela.js";
 export { avisarCambioSolicitud } from "./avisos.js";
 export { gestionarPruebaVirtual } from "./pruebasVirtuales.js";
 export { sincronizarStock } from "./stock.js";
+export { seguirPedido } from "./seguimientoPedido.js";
