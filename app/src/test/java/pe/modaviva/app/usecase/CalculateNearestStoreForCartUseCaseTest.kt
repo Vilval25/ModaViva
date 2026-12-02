@@ -41,7 +41,7 @@ class CalculateNearestStoreForCartUseCaseTest {
     )
 
     @Test
-    fun `prioriza y recomienda tienda disponible hoy sobre tienda mas cercana sin stock completo`() {
+    fun `CA-08 solo muestra las tiendas con stock de todo el carrito`() {
         val cart = listOf(item("BL-1001_M"), item("JN-1001_28"))
         val stocks = mapOf(
             "BL-1001_M" to Stock("BL-1001_M", total = 4, porTienda = mapOf("T01" to 2, "T02" to 2)),
@@ -51,21 +51,42 @@ class CalculateNearestStoreForCartUseCaseTest {
         val resultado = useCase(cart, stocks, tiendas, destinoSanIsidro)
 
         assertTrue(resultado.hayStockSuficiente)
-        assertEquals(3, resultado.tiendasElegibles.size)
-
-        val primera = resultado.tiendasElegibles.first()
-        assertEquals("T01", primera.tienda.id)
-        assertTrue(primera.disponibleHoy)
-        assertEquals("Disponible hoy", primera.plazoRecojoTexto)
+        assertEquals(listOf("T01"), resultado.tiendasElegibles.map { it.tienda.id })
+        assertEquals("Disponible hoy", resultado.tiendasElegibles.first().plazoRecojoTexto)
         assertEquals("T01", resultado.tiendaRecomendada?.tienda?.id)
-
-        val sanIsidro = resultado.tiendasElegibles.first { it.tienda.id == "T02" }
-        assertFalse(sanIsidro.disponibleHoy)
-        assertEquals("Disponible en 24–48 h", sanIsidro.plazoRecojoTexto)
     }
 
     @Test
-    fun `prendas en distintas tiendas habilitan todas las sedes con plazo 24 a 48 h y recomiendan la mas cercana`() {
+    fun `CA-09 con ubicacion se ordenan de la mas cercana a la mas lejana`() {
+        val cart = listOf(item("BL-1001_M"))
+        val stocks = mapOf(
+            "BL-1001_M" to Stock("BL-1001_M", total = 6, porTienda = mapOf("T01" to 2, "T02" to 2, "T03" to 2)),
+        )
+
+        val resultado = useCase(cart, stocks, tiendas, destinoSanIsidro)
+
+        assertEquals(listOf("T02", "T01", "T03"), resultado.tiendasElegibles.map { it.tienda.id })
+        assertTrue(resultado.tiendasElegibles.all { it.distanciaKm != null })
+        assertEquals("T02", resultado.tiendaRecomendada?.tienda?.id)
+    }
+
+    @Test
+    fun `CA-09 sin ubicacion se listan sin distancia y el flujo continua`() {
+        val cart = listOf(item("BL-1001_M"))
+        val stocks = mapOf(
+            "BL-1001_M" to Stock("BL-1001_M", total = 4, porTienda = mapOf("T01" to 2, "T03" to 2)),
+        )
+
+        val resultado = useCase(cart, stocks, tiendas, destino = null)
+
+        assertTrue(resultado.hayStockSuficiente)
+        assertEquals(2, resultado.tiendasElegibles.size)
+        assertTrue(resultado.tiendasElegibles.all { it.distanciaKm == null })
+        assertNotNull(resultado.tiendaRecomendada)
+    }
+
+    @Test
+    fun `prendas repartidas en distintas tiendas no permiten recojo`() {
         val cart = listOf(item("BL-1001_M"), item("JN-1001_28"))
         val stocks = mapOf(
             "BL-1001_M" to Stock("BL-1001_M", total = 2, porTienda = mapOf("T01" to 2)),
@@ -74,12 +95,9 @@ class CalculateNearestStoreForCartUseCaseTest {
 
         val resultado = useCase(cart, stocks, tiendas, destinoSanIsidro)
 
-        assertTrue(resultado.hayStockSuficiente)
-        assertEquals(3, resultado.tiendasElegibles.size)
-        assertTrue(resultado.tiendasElegibles.all { !it.disponibleHoy })
-        assertTrue(resultado.tiendasElegibles.all { it.plazoRecojoTexto == "Disponible en 24–48 h" })
-        assertNotNull(resultado.tiendaRecomendada)
-        assertEquals("T02", resultado.tiendaRecomendada?.tienda?.id)
+        assertFalse(resultado.hayStockSuficiente)
+        assertTrue(resultado.tiendasElegibles.isEmpty())
+        assertNull(resultado.tiendaRecomendada)
     }
 
     @Test
