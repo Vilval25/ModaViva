@@ -57,9 +57,7 @@ import pe.modaviva.app.ui.components.MvScreen
 import pe.modaviva.app.ui.components.MvSnackbarHost
 import pe.modaviva.app.ui.format.formatearSoles
 import pe.modaviva.app.ui.orders.components.ChipEstadoPedido
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
+import pe.modaviva.app.ui.format.formatearFechaHora
 
 @Composable
 fun OrderHistoryScreen(
@@ -153,7 +151,11 @@ fun OrderHistoryScreen(
                         ) {
                             item {
                                 Text(
-                                    text = "${state.pedidos.size} pedidos registrados",
+                                    text = if (state.pedidos.size == 1) {
+                                        "1 pedido registrado"
+                                    } else {
+                                        "${state.pedidos.size} pedidos registrados"
+                                    },
                                     style = MaterialTheme.typography.titleSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -208,7 +210,7 @@ fun OrderCardItem(
             }
 
             Text(
-                text = formatearFecha(pedido.creadoEnMillis),
+                text = formatearFechaHora(pedido.creadoEnMillis),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -262,8 +264,3 @@ fun OrderCardItem(
     }
 }
 
-private fun formatearFecha(epochMillis: Long): String {
-    return DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a")
-        .withZone(ZoneId.of("America/Lima"))
-        .format(Instant.ofEpochMilli(epochMillis))
-}

@@ -72,13 +72,11 @@ import pe.modaviva.app.domain.model.ItemPedido
 import pe.modaviva.app.ui.components.MvSnackbarHost
 import pe.modaviva.app.ui.format.formatearSoles
 import pe.modaviva.app.ui.orders.components.ChipEstadoPedido
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import pe.modaviva.app.R
+import pe.modaviva.app.ui.format.formatearFechaHora
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -541,9 +539,4 @@ private fun FilaSolicitud(sol: SolicitudPostventa, onClick: () -> Unit) {
     }
 }
 
-private fun formatearFechaHora(epochMillis: Long): String {
-    return DateTimeFormatter.ofPattern("dd/MM/yyyy, hh:mm a")
-        .withZone(ZoneId.of("America/Lima"))
-        .format(Instant.ofEpochMilli(epochMillis))
-}
 
