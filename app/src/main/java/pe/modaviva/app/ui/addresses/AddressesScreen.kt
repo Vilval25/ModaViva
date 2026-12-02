@@ -178,6 +178,8 @@ fun AddressesScreen(
         DireccionFormDialog(
             direccionInicial = direccionEnEdicion,
             tarifas = state.tarifasDisponibles,
+            // El snackbar queda detrás del diálogo: el error del guardado se muestra dentro.
+            errorGuardado = state.error,
             onDismiss = { showFormDialog = false },
             onSave = { dir ->
                 viewModel.guardarDireccion(dir) {
@@ -288,6 +290,7 @@ private fun DireccionCard(
 private fun DireccionFormDialog(
     direccionInicial: DireccionEntrega?,
     tarifas: List<TarifaEnvio>,
+    errorGuardado: String?,
     onDismiss: () -> Unit,
     onSave: (DireccionEntrega) -> Unit,
 ) {
@@ -299,8 +302,8 @@ private fun DireccionFormDialog(
 
     var tarifaSeleccionada by remember {
         mutableStateOf(
+            // Una dirección nueva empieza sin distrito: antes se proponía el primero (Ancón, sin cobertura).
             tarifas.firstOrNull { it.id == direccionInicial?.distritoSlug || it.distrito.equals(direccionInicial?.distrito, ignoreCase = true) }
-                ?: tarifas.firstOrNull()
         )
     }
     var esPrincipal by remember { mutableStateOf(direccionInicial?.esPrincipal ?: false) }
@@ -416,7 +419,7 @@ private fun DireccionFormDialog(
                     )
                 }
 
-                errorValidacion?.let {
+                (errorValidacion ?: errorGuardado)?.let {
                     Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }
             }
