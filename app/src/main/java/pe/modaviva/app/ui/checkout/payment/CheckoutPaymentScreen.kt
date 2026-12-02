@@ -130,7 +130,7 @@ fun CheckoutPaymentScreen(
                                 .fillMaxWidth()
                                 .padding(bottom = 12.dp),
                             colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f),
+                                containerColor = MaterialTheme.colorScheme.errorContainer,
                             ),
                             shape = RoundedCornerShape(8.dp),
                         ) {
@@ -141,7 +141,7 @@ fun CheckoutPaymentScreen(
                                 Icon(
                                     imageVector = Icons.Outlined.ErrorOutline,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.error,
+                                    tint = MaterialTheme.colorScheme.onErrorContainer,
                                     modifier = Modifier.size(20.dp),
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
