@@ -27,9 +27,7 @@ import androidx.compose.material.icons.filled.AssignmentReturn
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.LocalShipping
-import androidx.compose.material.icons.filled.Payment
 import androidx.compose.material.icons.filled.Storefront
-import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.outlined.Checkroom
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -71,7 +69,6 @@ import pe.modaviva.app.domain.model.SolicitudPostventa
 import pe.modaviva.app.ui.orders.postventa.EstadoSolicitudChip
 import pe.modaviva.app.domain.model.HitoPedido
 import pe.modaviva.app.domain.model.ItemPedido
-import pe.modaviva.app.domain.model.TipoMedioPago
 import pe.modaviva.app.ui.components.MvSnackbarHost
 import pe.modaviva.app.ui.format.formatearSoles
 import pe.modaviva.app.ui.orders.components.ChipEstadoPedido
@@ -182,60 +179,6 @@ fun OrderDetailScreen(
                                 fontWeight = FontWeight.Bold,
                             )
                             ChipEstadoPedido(estado = p.estado)
-                        }
-                    }
-
-                    // HU-22: Banner de Reserva y Cuenta Regresiva de 30 minutos si es PENDIENTE
-                    if (p.estado == EstadoPedido.PENDIENTE) {
-                        val mins = state.segundosRestantes / 60
-                        val segs = state.segundosRestantes % 60
-                        val tiempoFormateado = "%02d:%02d".format(mins, segs)
-
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f),
-                            ),
-                            shape = RoundedCornerShape(12.dp),
-                        ) {
-                            Column(modifier = Modifier.padding(14.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(
-                                        imageVector = Icons.Default.Timer,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.error,
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = "Tiempo restante para pagar: $tiempoFormateado",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.error,
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = "Tus prendas están reservadas temporalmente. Si no completas el pago dentro de los 30 minutos, la reserva se anulará y las prendas regresarán al catálogo.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
-                                Spacer(modifier = Modifier.height(10.dp))
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Button(
-                                        onClick = { viewModel.confirmarPagoPendiente(TipoMedioPago.TARJETA_CREDITO) },
-                                        modifier = Modifier.weight(1f),
-                                    ) {
-                                        Icon(Icons.Default.Payment, contentDescription = null, modifier = Modifier.size(16.dp))
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Text("Pagar ahora")
-                                    }
-                                    OutlinedButton(
-                                        onClick = viewModel::anularPedidoVencido,
-                                        modifier = Modifier.weight(1f),
-                                    ) {
-                                        Text("Liberar reserva")
-                                    }
-                                }
-                            }
                         }
                     }
 

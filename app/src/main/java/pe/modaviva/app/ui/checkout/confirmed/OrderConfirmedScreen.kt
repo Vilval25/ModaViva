@@ -125,18 +125,14 @@ fun OrderConfirmedScreen(
                 }
 
                 Text(
-                    text = if (p?.estado == EstadoPedido.PENDIENTE) "¡Reserva confirmada!" else "¡Gracias por tu compra!",
+                    text = "¡Gracias por tu compra!",
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                 )
 
                 Text(
-                    text = if (p?.estado == EstadoPedido.PENDIENTE) {
-                        "Tu pedido quedó registrado en estado 'Pendiente' con tu stock reservado por 30 minutos."
-                    } else {
-                        "Hemos recibido tu pago con éxito y tu pedido ya se encuentra en preparación."
-                    },
+                    text = "Recibimos tu pago y tu pedido quedó aprobado. Te avisaremos cada vez que cambie de estado.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -207,7 +203,7 @@ fun OrderConfirmedScreen(
                 }
 
                 // Botón Descargar comprobante (PDF) (HU-21 CA-08)
-                val pagado = p != null && p.estado != EstadoPedido.PENDIENTE && p.estado != EstadoPedido.ANULADO
+                val pagado = p != null && p.estado != EstadoPedido.ANULADO
                 OutlinedButton(
                     onClick = {
                         val pedidoPdf = p ?: return@OutlinedButton
