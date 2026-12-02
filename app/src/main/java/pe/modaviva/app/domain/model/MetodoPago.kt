@@ -1,7 +1,9 @@
 package pe.modaviva.app.domain.model
 
 /**
- * Los 4 medios de pago definidos en el Caso de Estudio ModaViva (HU-21 CA-01).
+ * Los 3 medios de pago (HU-21 CA-01). Todos se aprueban o rechazan en el
+ * momento; el caso incluía contra entrega, pero se quitó por informal
+ * (docs/backlog/SUPUESTOS.md → Pagos).
  */
 enum class TipoMedioPago(
     val codigo: String,
@@ -21,12 +23,7 @@ enum class TipoMedioPago(
     BILLETERA_ELECTRONICA(
         codigo = "BILLETERA_ELECTRONICA",
         titulo = "Billetera electrónica (Yape / Plin)",
-        descripcion = "Pago inmediato con código de aprobación",
-    ),
-    CONTRA_ENTREGA(
-        codigo = "CONTRA_ENTREGA",
-        titulo = "Pago contra entrega / Reserva 30 min",
-        descripcion = "Paga al recibir o completa tu pago dentro de 30 minutos",
+        descripcion = "Con tu celular y el código de aprobación de tu app",
     );
 
     val esTarjeta: Boolean

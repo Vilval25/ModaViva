@@ -20,7 +20,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CreditCard
-import androidx.compose.material.icons.filled.LocalAtm
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.Button
@@ -218,7 +217,6 @@ fun CheckoutPaymentScreen(
                 val icon = when (medio) {
                     TipoMedioPago.TARJETA_CREDITO, TipoMedioPago.TARJETA_DEBITO -> Icons.Default.CreditCard
                     TipoMedioPago.BILLETERA_ELECTRONICA -> Icons.Default.PhoneAndroid
-                    TipoMedioPago.CONTRA_ENTREGA -> Icons.Default.LocalAtm
                 }
 
                 Surface(
