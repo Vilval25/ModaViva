@@ -16,7 +16,7 @@
 
 ## Descripción funcional
 
-El cliente elige uno de los 4 medios de pago y paga a través de la pasarela en modo prueba (sandbox). Al aprobarse, el pedido pasa a 'Aprobado' con número correlativo, se reserva el stock, se vacía el carrito y se emite el comprobante. Esta historia también construye la opción Métodos de pago de Perfil, donde el cliente guarda y elimina tarjetas de forma segura a través de la pasarela; los demás medios de pago se eligen al momento de pagar.
+El cliente elige uno de los 3 medios de pago (tarjeta de crédito, tarjeta de débito o billetera electrónica Yape / Plin) y paga a través de la pasarela en modo prueba (sandbox). Los tres se aprueban o rechazan en el momento: la billetera se paga con el número de celular y el código de aprobación que muestra su app. El stock se descuenta solo cuando el pago se aprueba: en ese momento el pedido se crea en estado 'Aprobado' con número correlativo, se vacía el carrito y se emite el comprobante. Si el pago se rechaza, no se crea ningún pedido ni se separa stock. No hay pago contra entrega. Esta historia también construye la opción Métodos de pago de Perfil, donde el cliente guarda y elimina tarjetas de forma segura a través de la pasarela; los demás medios de pago se eligen al momento de pagar.
 
 ## Pantallas
 
@@ -32,6 +32,7 @@ El cliente elige uno de los 4 medios de pago y paga a través de la pasarela en 
 
 - Selector de medio de pago
 - Formulario o SDK de tarjeta de la pasarela
+- Formulario de billetera (número de celular y código de aprobación)
 - Botón 'Pagar S/ X' que se bloquea tras el primer toque
 - Pantalla de éxito con número de pedido
 - Pantalla de rechazo con motivo y 'Intentar con otro medio'
@@ -42,16 +43,17 @@ El cliente elige uno de los 4 medios de pago y paga a través de la pasarela en 
 
 ## Criterios de aceptación
 
-- [x] **CA-01** Dado que estoy en Pago, cuando veo las opciones, entonces aparecen los 4 medios de pago definidos en el caso.
+- [ ] **CA-01** Dado que estoy en Pago, cuando veo las opciones, entonces aparecen 3 medios de pago: tarjeta de crédito, tarjeta de débito y billetera electrónica (Yape / Plin).
 - [x] **CA-02** Dado que tengo tarjetas guardadas en Métodos de pago, cuando pago con tarjeta, entonces puedo elegir una sin volver a ingresar sus datos o usar una nueva y, si quiero, guardarla.
 - [x] **CA-03** Dado que pago con una tarjeta nueva, cuando ingreso los datos, entonces se envían directamente a la pasarela y en Firestore solo se guardan la marca y los últimos 4 dígitos.
 - [x] **CA-04** Dado que agrego una tarjeta desde Perfil > Métodos de pago con datos válidos, cuando la guardo, entonces los datos se envían a la pasarela y en la app y en Firestore solo quedan la marca, los últimos 4 dígitos, el vencimiento y el token de la pasarela.
 - [x] **CA-05** Dado que la pasarela rechaza la tarjeta, cuando intento guardarla, entonces veo el motivo y la tarjeta no se guarda.
 - [x] **CA-06** Dado que elimino una tarjeta guardada, cuando confirmo, entonces deja de aparecer en Métodos de pago y al momento de pagar.
-- [x] **CA-07** Dado que el pago es aprobado, cuando termina, entonces el pedido queda 'Aprobado' con un número correlativo único, el stock queda reservado y el carrito se vacía.
+- [x] **CA-07** Dado que el pago es aprobado, cuando termina, entonces el pedido se crea en estado 'Aprobado' con un número correlativo único, el stock se descuenta y el carrito se vacía.
 - [x] **CA-08** Dado que el pedido fue aprobado, cuando veo la confirmación, entonces puedo descargar la boleta o factura en PDF y recibo una notificación push.
 - [x] **CA-09** Dado que el pago es rechazado, cuando termina, entonces veo el motivo devuelto por la pasarela y puedo intentar con otro medio sin perder el carrito.
 - [x] **CA-10** Dado que toco 'Pagar' varias veces o se corta la conexión durante el pago, cuando se procesa, entonces existe un solo cobro y un solo pedido.
+- [ ] **CA-11** Dado que pago con billetera electrónica, cuando ingreso mi número de celular y el código de aprobación, entonces el pago se aprueba o se rechaza en ese momento, igual que con tarjeta.
 
 ## Tecnologías
 
