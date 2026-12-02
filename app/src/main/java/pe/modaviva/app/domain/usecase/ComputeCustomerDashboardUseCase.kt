@@ -10,6 +10,7 @@ import java.time.Instant
 import java.time.YearMonth
 import java.time.ZoneId
 import javax.inject.Inject
+import pe.modaviva.app.domain.model.PrendaComprada
 
 /**
  * Agrega compras aprobadas, pruebas virtuales y ahorro acumulado en promociones
@@ -140,6 +141,15 @@ class ComputeCustomerDashboardUseCase @Inject constructor() {
             totalPrendasCompradas = prendasCompradasTotal,
             totalPrendasCompradasConPrueba = todasLasPruebas.count { it.comprada },
             pedidosAnuladosExcluidos = pedidosAnulados,
+            prendasCompradas = pedidosAprobados
+                .sortedByDescending { it.creadoEnMillis }
+                .flatMap { pedido ->
+                    pedido.items.map { item ->
+                        PrendaComprada(item.codigo, item.nombre, item.fotoUrl, item.talla, pedido.creadoEnMillis)
+                    }
+                }
+                // Una prenda comprada en dos tallas se muestra una vez.
+                .distinctBy { it.codigo },
             sinDatosEnRango = false,
         )
     }

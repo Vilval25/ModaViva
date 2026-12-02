@@ -36,6 +36,7 @@ import pe.modaviva.app.ui.format.formatearSoles
 @Composable
 fun AnalyticsKpiGrid(
     resumen: DashboardActividadResumen,
+    onProbadorClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -84,6 +85,7 @@ fun AnalyticsKpiGrid(
             }
         }
 
+        val usoProbador = resumen.totalPrendasProbadas > 0
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -96,13 +98,20 @@ fun AnalyticsKpiGrid(
                 modifier = Modifier.weight(1f),
             )
 
-            CompactKpiCard(
-                icon = Icons.Outlined.Checkroom,
-                titulo = "Probador virtual",
-                valorPrincipal = "${resumen.totalPrendasCompradasConPrueba} / ${resumen.totalPrendasProbadas}",
-                detalle = "${resumen.porcentajeConversionProbador}% probadas y compradas",
-                modifier = Modifier.weight(1f),
-            )
+            if (usoProbador) {
+                CompactKpiCard(
+                    icon = Icons.Outlined.Checkroom,
+                    titulo = "Probador virtual",
+                    valorPrincipal = "${resumen.totalPrendasCompradasConPrueba} / ${resumen.totalPrendasProbadas}",
+                    detalle = "${resumen.porcentajeConversionProbador}% probadas y compradas",
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+
+        // Sin pruebas en el rango, "0 / 0" no dice nada: se invita a usar el probador.
+        if (!usoProbador) {
+            InvitacionProbador(onProbadorClick = onProbadorClick)
         }
     }
 }

@@ -353,6 +353,8 @@ private fun NavGraphBuilder.topLevelGraph(
             onGoToHome = {
                 navController.popBackStack(TopLevelDestination.HOME.route, inclusive = false)
             },
+            onGoToFitting = { navController.navigateToTab(TopLevelDestination.FITTING) },
+            onPrendaClick = { codigo -> navController.navigate(Routes.prenda(codigo)) },
         )
     }
 }
@@ -384,6 +386,8 @@ private fun NavGraphBuilder.overlayGraph(
             onExploreClick = {
                 navController.popBackStack(TopLevelDestination.HOME.route, inclusive = false)
             },
+            onProbadorClick = { navController.navigateToTab(TopLevelDestination.FITTING) },
+            onPrendaClick = { codigo -> navController.navigate(Routes.prenda(codigo)) },
         )
     }
     composable(Routes.NOTIFICATIONS) {
