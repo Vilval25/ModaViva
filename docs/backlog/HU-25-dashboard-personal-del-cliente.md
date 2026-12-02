@@ -32,11 +32,11 @@ La sección 'Mi actividad' en Perfil muestra gráficos de compras por mes, prend
 
 ## Criterios de aceptación
 
-- [ ] **CA-01** Dado que tengo pedidos aprobados, cuando abro 'Mi actividad', entonces veo un gráfico de barras con el monto comprado por mes; los pedidos anulados no se cuentan.
-- [ ] **CA-02** Dado que usé el probador, cuando veo el panel, entonces se muestra cuántas prendas probé y cuántas de ellas compré.
-- [ ] **CA-03** Dado que compré con descuentos o promociones, cuando veo el panel, entonces el total ahorrado es la suma de (precio original − precio pagado) de mis pedidos aprobados en el rango.
-- [ ] **CA-04** Dado que cambio el rango de fechas, cuando lo aplico, entonces todos los gráficos y totales se recalculan para ese rango.
-- [ ] **CA-05** Dado que no tengo actividad en el rango elegido, cuando abro el panel, entonces veo un mensaje en lugar de gráficos vacíos.
+- [x] **CA-01** Dado que tengo pedidos aprobados, cuando abro 'Mi actividad', entonces veo un gráfico de barras con el monto comprado por mes; los pedidos anulados no se cuentan.
+- [x] **CA-02** Dado que usé el probador, cuando veo el panel, entonces se muestra cuántas prendas probé y cuántas de ellas compré.
+- [x] **CA-03** Dado que compré con descuentos o promociones, cuando veo el panel, entonces el total ahorrado es la suma de (precio original − precio pagado) de mis pedidos aprobados en el rango.
+- [x] **CA-04** Dado que cambio el rango de fechas, cuando lo aplico, entonces todos los gráficos y totales se recalculan para ese rango.
+- [x] **CA-05** Dado que no tengo actividad en el rango elegido, cuando abro el panel, entonces veo un mensaje en lugar de gráficos vacíos.
 
 ## Tecnologías
 

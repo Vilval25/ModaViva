@@ -68,12 +68,12 @@ estos archivos al cerrar cada hito; entre hitos no se edita.
 | Historia | Épica | Encargado | Semanas | Criterios |
 | :--- | :--- | :--- | :--- | :---: |
 | [HU-19 — Cálculo del pedido antes de pagar](HU-19-calculo-del-pedido-antes-de-pagar.md) | E5 | Perez | SEM 12 | 6/6 |
-| [HU-20 — Selección de la modalidad de entrega y Mis direcciones](HU-20-seleccion-de-la-modalidad-de-entrega-y-mis-direcciones.md) | E5 | Vila | SEM 12 – SEM 13 | 0/10 |
-| [HU-21 — Pago, métodos de pago guardados y confirmación del pedido](HU-21-pago-metodos-de-pago-guardados-y-confirmacion-del-pedido.md) | E5 | Rojas | SEM 12 – SEM 13 | 9/11 |
+| [HU-20 — Selección de la modalidad de entrega y Mis direcciones](HU-20-seleccion-de-la-modalidad-de-entrega-y-mis-direcciones.md) | E5 | Vila | SEM 12 – SEM 13 | 10/10 |
+| [HU-21 — Pago, métodos de pago guardados y confirmación del pedido](HU-21-pago-metodos-de-pago-guardados-y-confirmacion-del-pedido.md) | E5 | Rojas | SEM 12 – SEM 13 | 11/11 |
 | ~~[HU-22 — Vigencia del pedido pendiente de pago](HU-22-vigencia-del-pedido-pendiente-de-pago.md)~~ (eliminada) | E5 | Perez | SEM 13 | — |
-| [HU-23 — Seguimiento del pedido](HU-23-seguimiento-del-pedido.md) | E6 | Vila | SEM 14 | 0/8 |
+| [HU-23 — Seguimiento del pedido](HU-23-seguimiento-del-pedido.md) | E6 | Vila | SEM 14 | 8/8 |
 | [HU-24 — Solicitud de cambio o devolución](HU-24-solicitud-de-cambio-o-devolucion.md) | E6 | Rojas | SEM 14 | 7/7 |
-| [HU-25 — Dashboard personal del cliente](HU-25-dashboard-personal-del-cliente.md) | E7 | Perez | SEM 14 | 0/5 |
+| [HU-25 — Dashboard personal del cliente](HU-25-dashboard-personal-del-cliente.md) | E7 | Perez | SEM 14 | 5/5 |
 | [HU-26 — Recomendador de prendas](HU-26-recomendador-de-prendas.md) | E7 | Vila | SEM 15 | 0/5 |
 | [HU-27 — Chatbot de soporte con IA](HU-27-chatbot-de-soporte-con-ia.md) | E7 | Rojas | SEM 15 | 0/5 |
 | [HU-28 — Publicación en Google Play Store](HU-28-publicacion-en-google-play-store.md) | E8 | Perez | SEM 13 – SEM 15 | 0/6 |
