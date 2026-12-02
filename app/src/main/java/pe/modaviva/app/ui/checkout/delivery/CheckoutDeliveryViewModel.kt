@@ -19,6 +19,7 @@ import pe.modaviva.app.domain.repository.DireccionRepository
 import pe.modaviva.app.domain.repository.SessionRepository
 import pe.modaviva.app.domain.repository.TiendaRepository
 import javax.inject.Inject
+import pe.modaviva.app.domain.repository.BackendRepository
 
 data class CheckoutDeliveryUiState(
     val esDelivery: Boolean = true,
@@ -31,6 +32,12 @@ data class CheckoutDeliveryUiState(
     val plazoRecojo: String? = null,
     val direccionesRegistradas: List<DireccionEntrega> = emptyList(),
     val direccionSeleccionadaId: String? = null,
+    /**
+     * Distrito elegido en el paso 1, que fija el costo de envío. Solo se pueden usar
+     * direcciones guardadas de ese distrito (HU-20 CA-07).
+     */
+    val distritoSlugElegido: String = "",
+    val distritosSinCobertura: Set<String> = emptySet(),
     val error: String? = null,
 )
 
@@ -40,6 +47,7 @@ class CheckoutDeliveryViewModel @Inject constructor(
     private val direccionRepository: DireccionRepository,
     private val tiendaRepository: TiendaRepository,
     private val sessionRepository: SessionRepository,
+    private val backendRepository: BackendRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CheckoutDeliveryUiState())
@@ -66,6 +74,7 @@ class CheckoutDeliveryViewModel @Inject constructor(
                     direccionTexto = destino?.direccion.orEmpty(),
                     referencia = destino?.referencia.orEmpty(),
                     distrito = destino?.distrito.orEmpty(),
+                    distritoSlugElegido = destino?.distritoSlug.orEmpty(),
                     plazoRecojo = checkoutSessionRepository.plazoRecojo.value,
                 )
             }
@@ -79,11 +88,21 @@ class CheckoutDeliveryViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
+            val sinCobertura = backendRepository.obtenerTarifasEnvio().getOrDefault(emptyList())
+                .filter { !it.cobertura || it.costo <= 0.0 }
+                .map { it.id }
+                .toSet()
+            _uiState.update { it.copy(distritosSinCobertura = sinCobertura) }
+        }
+
+        viewModelScope.launch {
             direccionRepository.observarDirecciones().collect { dirs ->
                 val destinoActual = checkoutSessionRepository.destinoActual.value
-                val matched = dirs.firstOrNull { it.direccion == destinoActual?.direccion && it.distrito == destinoActual?.distrito }
-                    ?: dirs.firstOrNull { it.esPrincipal }
-                    ?: dirs.firstOrNull()
+                val slug = destinoActual?.distritoSlug.orEmpty()
+                val delDistrito = dirs.filter { it.distritoSlug == slug }
+                val matched = delDistrito.firstOrNull { it.direccion == destinoActual?.direccion }
+                    ?: delDistrito.firstOrNull { it.esPrincipal }
+                    ?: delDistrito.firstOrNull()
 
                 _uiState.update { current ->
                     current.copy(
@@ -101,6 +120,8 @@ class CheckoutDeliveryViewModel @Inject constructor(
     }
 
     fun onSeleccionarDireccionRegistrada(dir: DireccionEntrega) {
+        // Otra dirección de otro distrito cambiaría el costo de envío calculado en el paso 1.
+        if (dir.distritoSlug != _uiState.value.distritoSlugElegido) return
         _uiState.update {
             it.copy(
                 direccionSeleccionadaId = dir.id,
