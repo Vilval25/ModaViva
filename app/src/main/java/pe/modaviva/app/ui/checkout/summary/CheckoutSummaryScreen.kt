@@ -163,10 +163,14 @@ fun CheckoutSummaryScreen(
                     }
                 }
                 else -> {
+                    // Mientras el dedo está sobre el mapa de tiendas, el gesto mueve el mapa
+                    // y no la lista (HU-20 CA-08).
+                    var listaDesplazable by remember { mutableStateOf(true) }
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
+                        userScrollEnabled = listaDesplazable,
                     ) {
                         // 1. Avisos y revalidación (CA-06)
                         if (state.alertas.isNotEmpty()) {
@@ -190,6 +194,7 @@ fun CheckoutSummaryScreen(
                                 onTipoChanged = viewModel::onTipoEntregaChanged,
                                 onDistritoChanged = viewModel::onDistritoChanged,
                                 onTiendaChanged = viewModel::onTiendaRecojoChanged,
+                                onTocandoMapa = { tocando -> listaDesplazable = !tocando },
                             )
                         }
 
@@ -347,6 +352,7 @@ private fun ModalidadEntregaSection(
     onTipoChanged: (TipoEntregaUi) -> Unit,
     onDistritoChanged: (TarifaEnvio) -> Unit,
     onTiendaChanged: (TiendaCartConDistancia) -> Unit,
+    onTocandoMapa: (Boolean) -> Unit,
 ) {
     var expandedDropdown by remember { mutableStateOf(false) }
 
@@ -525,6 +531,7 @@ private fun ModalidadEntregaSection(
                         tiendas = tiendasElegibles,
                         seleccionada = tiendaSeleccionada,
                         onTiendaElegida = onTiendaChanged,
+                        onTocandoMapa = onTocandoMapa,
                     )
                     Text(
                         text = "Selecciona la tienda para el recojo:",

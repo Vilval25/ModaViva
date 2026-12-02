@@ -26,18 +26,26 @@ import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
 import pe.modaviva.app.BuildConfig
 import pe.modaviva.app.domain.usecase.TiendaCartConDistancia
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 
 /**
  * HU-20 CA-08: mapa con las tiendas que tienen stock de todo el carrito. Tocar
  * un marcador elige esa tienda, igual que tocar su tarjeta en la lista de abajo.
  * Sin API key de Maps (BuildConfig.MAPA_HABILITADO) no se muestra y la lista
  * sigue funcionando.
+ *
+ * El mapa está dentro de una lista con scroll: [onTocandoMapa] avisa cuándo hay
+ * un dedo encima para que la lista no se desplace y el gesto mueva el mapa.
  */
 @Composable
 fun MapaTiendasRecojo(
     tiendas: List<TiendaCartConDistancia>,
     seleccionada: TiendaCartConDistancia?,
     onTiendaElegida: (TiendaCartConDistancia) -> Unit,
+    onTocandoMapa: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (!BuildConfig.MAPA_HABILITADO) return
@@ -66,14 +74,23 @@ fun MapaTiendasRecojo(
         modifier = modifier
             .padding(bottom = 12.dp)
             .fillMaxWidth()
-            .height(200.dp)
+            .height(320.dp)
             .clip(RoundedCornerShape(8.dp))
+            .pointerInput(Unit) {
+                // Solo observa (no consume): el mapa sigue recibiendo el gesto.
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    onTocandoMapa(true)
+                    do {
+                        val evento = awaitPointerEvent(PointerEventPass.Initial)
+                    } while (evento.changes.any { it.pressed })
+                    onTocandoMapa(false)
+                }
+            }
             .semantics { contentDescription = "Mapa de las tiendas con stock para recoger tu pedido" },
         cameraPositionState = camara,
-        // El mapa está dentro de una pantalla con scroll: se hace zoom pero no se arrastra.
         uiSettings = MapUiSettings(
             zoomControlsEnabled = true,
-            scrollGesturesEnabled = false,
             rotationGesturesEnabled = false,
             tiltGesturesEnabled = false,
             mapToolbarEnabled = false,
