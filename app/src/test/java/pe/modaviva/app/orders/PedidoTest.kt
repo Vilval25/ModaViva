@@ -1,12 +1,17 @@
 package pe.modaviva.app.orders
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import pe.modaviva.app.domain.model.EstadoPedido
 import pe.modaviva.app.domain.model.Pedido
+import pe.modaviva.app.domain.model.TipoMedioPago
 
-/** HU-23 CA-08 y HU-24 CA-01: cuándo se puede pedir un cambio o una devolución. */
+/**
+ * HU-23 CA-08 y HU-24 CA-01: cuándo se puede pedir un cambio o una devolución.
+ * HU-21 CA-01: medios de pago y estados después de quitar contra entrega y 'Pendiente'.
+ */
 class PedidoTest {
 
     private val ahora = 1_760_000_000_000L
@@ -43,5 +48,19 @@ class PedidoTest {
         ).forEach { estado ->
             assertFalse(estado.name, pedido(estado, ahora - dia).puedeSolicitarCambioODevolucion(ahora))
         }
+    }
+
+    @Test
+    fun `CA-01 hay 3 medios de pago y ninguno es contra entrega`() {
+        assertEquals(
+            listOf("TARJETA_CREDITO", "TARJETA_DEBITO", "BILLETERA_ELECTRONICA"),
+            TipoMedioPago.entries.map { it.codigo },
+        )
+    }
+
+    @Test
+    fun `un pedido de prueba antiguo en estado Pendiente se muestra como anulado`() {
+        assertEquals(EstadoPedido.ANULADO, EstadoPedido.desdeCodigo("PENDIENTE"))
+        assertEquals(EstadoPedido.EN_PREPARACION, EstadoPedido.desdeCodigo("EN_PREPARACION"))
     }
 }
