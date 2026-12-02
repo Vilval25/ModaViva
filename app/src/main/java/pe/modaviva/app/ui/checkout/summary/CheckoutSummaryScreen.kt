@@ -520,6 +520,11 @@ private fun ModalidadEntregaSection(
                         }
                     }
                 } else {
+                    MapaTiendasRecojo(
+                        tiendas = tiendasElegibles,
+                        seleccionada = tiendaSeleccionada,
+                        onTiendaElegida = onTiendaChanged,
+                    )
                     Text(
                         text = "Selecciona la tienda para el recojo:",
                         style = MaterialTheme.typography.bodySmall,
