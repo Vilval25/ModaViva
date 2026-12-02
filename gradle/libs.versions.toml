@@ -22,6 +22,8 @@ coil = "3.3.0"
 credentials = "1.3.0"
 googleid = "1.1.1"
 playServicesLocation = "21.3.0"
+# 8.0.x es la última que no exige Kotlin 2.3+ ni un BOM de Compose más nuevo que el del proyecto.
+mapsCompose = "8.0.1"
 camerax = "1.4.1"
 mlkitPose = "18.0.0-beta3"
 vico = "3.0.3"
@@ -72,6 +74,7 @@ androidx-credentials = { group = "androidx.credentials", name = "credentials", v
 androidx-credentials-play-services-auth = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "credentials" }
 googleid = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "googleid" }
 play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
+maps-compose = { group = "com.google.maps.android", name = "maps-compose", version.ref = "mapsCompose" }
 firebase-storage = { group = "com.google.firebase", name = "firebase-storage" }
 firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging" }
 androidx-camera-core = { group = "androidx.camera", name = "camera-core", version.ref = "camerax" }

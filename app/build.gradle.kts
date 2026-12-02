@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -6,6 +8,17 @@ plugins {
     alias(libs.plugins.google.services)
     alias(libs.plugins.androidx.room)
 }
+
+/*
+ * API key de Maps SDK for Android (HU-20 CA-08). Nunca va en el repositorio:
+ * se lee de local.properties (MAPS_API_KEY=...) o de la propiedad de Gradle
+ * MAPS_API_KEY. Sin clave la app funciona igual y solo oculta el mapa.
+ */
+val mapsApiKey: String = providers.gradleProperty("MAPS_API_KEY").orNull
+    ?: rootProject.file("local.properties").takeIf { it.exists() }?.let { archivo ->
+        Properties().apply { archivo.inputStream().use { load(it) } }.getProperty("MAPS_API_KEY")
+    }
+    ?: ""
 
 android {
     namespace = "pe.modaviva.app"
@@ -21,6 +34,8 @@ android {
         versionName = "1.0"
 
         buildConfigField("String", "WEB_CLIENT_ID", "\"241088547256-feld1vipjma1170gn7ttnn6ebe6ch0k3.apps.googleusercontent.com\"")
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
+        buildConfigField("boolean", "MAPA_HABILITADO", mapsApiKey.isNotBlank().toString())
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -110,6 +125,7 @@ dependencies {
     implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.googleid)
     implementation(libs.play.services.location)
+    implementation(libs.maps.compose)
     ksp(libs.hilt.compiler)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
