@@ -55,6 +55,22 @@ service cloud.firestore {
         allow write: if false;
       }
 
+      // Mis direcciones (HU-20 CA-02 a CA-05). Solo el cliente las lee y las
+      // escribe, con la forma que guarda la app.
+      match /direcciones/{direccionId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['alias', 'destinatario', 'telefono', 'direccion',
+               'referencia', 'distrito', 'distritoSlug', 'lat', 'lng', 'esPrincipal',
+               'actualizadoEn', 'creadoEn'])
+          && request.resource.data.alias is string
+          && request.resource.data.alias.size() <= 40
+          && request.resource.data.direccion is string
+          && request.resource.data.direccion.size() <= 200
+          && request.resource.data.distritoSlug is string
+          && request.resource.data.esPrincipal is bool;
+      }
+
       // Tarjetas guardadas (HU-21 CA-03, CA-04). Solo las registra la pasarela
       // del servidor (Cloud Functions). La app solo puede leerlas, eliminarlas y
       // cambiar cuál es la predeterminada.
