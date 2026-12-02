@@ -51,6 +51,7 @@ import pe.modaviva.app.R
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.ui.draw.alpha
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -189,10 +190,23 @@ fun CheckoutDeliveryScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         state.direccionesRegistradas.forEach { dir ->
                             val esElegida = state.direccionSeleccionadaId == dir.id
+                            val delDistrito = dir.distritoSlug == state.distritoSlugElegido
+                            // HU-20 CA-07: las de otro distrito no se pueden elegir aquí.
+                            val motivo = when {
+                                delDistrito -> null
+                                dir.distritoSlug in state.distritosSinCobertura ->
+                                    "No llegamos a este distrito. Puedes volver y elegir recojo en tienda."
+                                else -> "Está en ${dir.distrito}. Para usarla, cambia el distrito en el paso anterior."
+                            }
                             Surface(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .selectable(selected = esElegida, role = Role.RadioButton) { viewModel.onSeleccionarDireccionRegistrada(dir) },
+                                    .alpha(if (delDistrito) 1f else 0.6f)
+                                    .selectable(
+                                        selected = esElegida,
+                                        enabled = delDistrito,
+                                        role = Role.RadioButton,
+                                    ) { viewModel.onSeleccionarDireccionRegistrada(dir) },
                                 shape = RoundedCornerShape(10.dp),
                                 color = if (esElegida) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                                 border = BorderStroke(
@@ -221,6 +235,13 @@ fun CheckoutDeliveryScreen(
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
+                                        motivo?.let {
+                                            Text(
+                                                text = it,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.error,
+                                            )
+                                        }
                                     }
                                 }
                             }
