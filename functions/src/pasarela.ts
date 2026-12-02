@@ -20,6 +20,13 @@ if (!getApps().length) {
  *  - 4000 0000 0000 0002           → rechazada, tarjeta restringida por el banco
  *  - vencimiento pasado        → rechazada, tarjeta vencida
  *  - cualquier otra válida     → aprobada
+ *
+ * Billetera electrónica (Yape / Plin): el cliente ingresa su celular y el
+ * código de aprobación de 6 dígitos que le muestra su app, y la respuesta
+ * llega en la misma llamada, igual que con tarjeta (SUPUESTOS → Pagos).
+ *  - código 000000 → rechazado, código inválido o vencido
+ *  - código 111111 → rechazado, saldo insuficiente
+ *  - cualquier otro código de 6 dígitos → aprobado
  */
 
 export interface DatosTarjeta {
@@ -132,6 +139,41 @@ export function procesarTarjeta(d: DatosTarjeta): ResultadoPasarela {
       tipo: d.tipo === "DEBITO" ? "DEBITO" : "CREDITO",
       tokenPasarela: `tok_sandbox_${randomBytes(12).toString("hex")}`,
     },
+  };
+}
+
+export interface DatosBilletera {
+  celular: string;
+  codigo: string; // código de aprobación de la app de Yape / Plin
+}
+
+export type ResultadoBilletera =
+  | { aprobado: true; ultimos3: string; tokenPasarela: string }
+  | { aprobado: false; motivo: string };
+
+/**
+ * Cobro con billetera electrónica (HU-21 CA-11). Lanza HttpsError si el celular
+ * o el código tienen un formato inválido; devuelve aprobado/rechazado.
+ */
+export function procesarBilletera(d: DatosBilletera): ResultadoBilletera {
+  const celular = String(d?.celular ?? "").replace(/\D/g, "");
+  const codigo = String(d?.codigo ?? "").replace(/\D/g, "");
+  if (!/^9\d{8}$/.test(celular)) {
+    throw new HttpsError("invalid-argument", "Ingresa tu número de celular de 9 dígitos (empieza con 9).");
+  }
+  if (!/^\d{6}$/.test(codigo)) {
+    throw new HttpsError("invalid-argument", "Ingresa el código de aprobación de 6 dígitos que muestra tu app.");
+  }
+  if (codigo === "000000") {
+    return { aprobado: false, motivo: "El código de aprobación no es válido o ya venció. Genera uno nuevo en tu app." };
+  }
+  if (codigo === "111111") {
+    return { aprobado: false, motivo: "Saldo insuficiente en tu billetera." };
+  }
+  return {
+    aprobado: true,
+    ultimos3: celular.slice(-3),
+    tokenPasarela: `tok_sandbox_billetera_${randomBytes(12).toString("hex")}`,
   };
 }
 

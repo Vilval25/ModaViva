@@ -4,7 +4,14 @@ import { getApps, initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { randomBytes } from "node:crypto";
 import { calcularResumen, ItemEntrada } from "./calcularPedido.js";
-import { DatosTarjeta, guardarTarjetaTokenizada, procesarTarjeta, TarjetaTokenizada } from "./pasarela.js";
+import {
+  DatosBilletera,
+  DatosTarjeta,
+  guardarTarjetaTokenizada,
+  procesarBilletera,
+  procesarTarjeta,
+  TarjetaTokenizada,
+} from "./pasarela.js";
 
 if (!getApps().length) {
   initializeApp();
@@ -33,6 +40,7 @@ interface SolicitudPedido {
     tarjetaId?: string;
     tarjetaNueva?: DatosTarjeta;
     guardarTarjeta?: boolean;
+    billetera?: DatosBilletera;
   };
   prendasProbadas?: string[];
   /** Total que el cliente vio en el botón 'Pagar S/ X'. */
@@ -133,6 +141,15 @@ export const crearPedido = onCall(async (request): Promise<ResultadoPedido> => {
   let tarjetaNueva: TarjetaTokenizada | null = null;
   let tokenCobro: string | null = null;
 
+  // CA-09: un rechazo no crea pedido ni toca el stock; se guarda para que un
+  // reintento con la misma idempotencyKey devuelva el mismo motivo (CA-10).
+  const rechazar = async (motivo: string): Promise<ResultadoPedido> => {
+    const rechazo: ResultadoPedido = { estado: "RECHAZADO", motivo };
+    await operacionRef.set({ resultado: rechazo, creadaEn: FieldValue.serverTimestamp() });
+    logger.info("Pago rechazado por la pasarela", { uid, key, medio });
+    return rechazo;
+  };
+
   if (medio === "TARJETA_CREDITO" || medio === "TARJETA_DEBITO") {
     if (data.pago?.tarjetaId) {
       const guardada = await clienteRef.collection("metodosPago").doc(data.pago.tarjetaId).get();
@@ -146,12 +163,7 @@ export const crearPedido = onCall(async (request): Promise<ResultadoPedido> => {
         ...data.pago.tarjetaNueva,
         tipo: medio === "TARJETA_DEBITO" ? "DEBITO" : "CREDITO",
       });
-      if (!r.aprobado) {
-        const rechazo: ResultadoPedido = { estado: "RECHAZADO", motivo: r.motivo };
-        await operacionRef.set({ resultado: rechazo, creadaEn: FieldValue.serverTimestamp() });
-        logger.info("Pago rechazado por la pasarela", { uid, key });
-        return rechazo;
-      }
+      if (!r.aprobado) return rechazar(r.motivo);
       tarjetaNueva = r.tarjeta;
       resumenMedio = `${r.tarjeta.marca} •••• ${r.tarjeta.ultimos4}`;
       tokenCobro = r.tarjeta.tokenPasarela;
@@ -159,7 +171,14 @@ export const crearPedido = onCall(async (request): Promise<ResultadoPedido> => {
       throw new HttpsError("invalid-argument", "Elige una tarjeta o ingresa una nueva.");
     }
   } else {
-    resumenMedio = "Billetera electrónica (Yape / Plin)";
+    // CA-11: billetera con celular y código de aprobación, respuesta inmediata.
+    if (!data.pago?.billetera) {
+      throw new HttpsError("invalid-argument", "Ingresa tu celular y el código de aprobación de tu billetera.");
+    }
+    const r = procesarBilletera(data.pago.billetera);
+    if (!r.aprobado) return rechazar(r.motivo);
+    resumenMedio = `Yape / Plin ••• ${r.ultimos3}`;
+    tokenCobro = r.tokenPasarela;
   }
 
   const codigoAutorizacion = randomBytes(4).toString("hex").toUpperCase();
