@@ -66,7 +66,10 @@ class AddressesViewModel @Inject constructor(
                 _uiState.update { it.copy(cargando = false, mensajeExito = "Dirección guardada con éxito") }
                 onSuccess()
             }.onFailure { e ->
-                _uiState.update { it.copy(cargando = false, error = e.localizedMessage ?: "No se pudo guardar la dirección") }
+                // El mensaje técnico de Firestore está en inglés; al cliente se le muestra uno claro.
+                _uiState.update {
+                    it.copy(cargando = false, error = "No se pudo guardar la dirección. Revisa tu conexión e inténtalo de nuevo.")
+                }
             }
         }
     }
