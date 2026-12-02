@@ -70,9 +70,9 @@ estos archivos al cerrar cada hito; entre hitos no se edita.
 | [HU-19 — Cálculo del pedido antes de pagar](HU-19-calculo-del-pedido-antes-de-pagar.md) | E5 | Perez | SEM 12 | 6/6 |
 | [HU-20 — Selección de la modalidad de entrega y Mis direcciones](HU-20-seleccion-de-la-modalidad-de-entrega-y-mis-direcciones.md) | E5 | Vila | SEM 12 – SEM 13 | 0/10 |
 | [HU-21 — Pago, métodos de pago guardados y confirmación del pedido](HU-21-pago-metodos-de-pago-guardados-y-confirmacion-del-pedido.md) | E5 | Rojas | SEM 12 – SEM 13 | 9/11 |
-| [HU-22 — Vigencia del pedido pendiente de pago](HU-22-vigencia-del-pedido-pendiente-de-pago.md) | E5 | Perez | SEM 13 | 0/5 |
+| ~~[HU-22 — Vigencia del pedido pendiente de pago](HU-22-vigencia-del-pedido-pendiente-de-pago.md)~~ (eliminada) | E5 | Perez | SEM 13 | — |
 | [HU-23 — Seguimiento del pedido](HU-23-seguimiento-del-pedido.md) | E6 | Vila | SEM 14 | 0/8 |
-| [HU-24 — Solicitud de cambio o devolución](HU-24-solicitud-de-cambio-o-devolucion.md) | E6 | Rojas | SEM 14 | 0/7 |
+| [HU-24 — Solicitud de cambio o devolución](HU-24-solicitud-de-cambio-o-devolucion.md) | E6 | Rojas | SEM 14 | 7/7 |
 | [HU-25 — Dashboard personal del cliente](HU-25-dashboard-personal-del-cliente.md) | E7 | Perez | SEM 14 | 0/5 |
 | [HU-26 — Recomendador de prendas](HU-26-recomendador-de-prendas.md) | E7 | Vila | SEM 15 | 0/5 |
 | [HU-27 — Chatbot de soporte con IA](HU-27-chatbot-de-soporte-con-ia.md) | E7 | Rojas | SEM 15 | 0/5 |
@@ -114,5 +114,13 @@ respecto a la versión anterior".
   electrónica (Yape / Plin); la billetera se paga con el celular y el código de
   aprobación, y se aprueba o rechaza en el momento, como la tarjeta. HU-21 CA-01
   se reescribe y CA-11 es nuevo; ambos se vuelven a verificar.
+- **Stock solo al pagar; HU-22 eliminada (HU-18, HU-21, HU-22, HU-23,
+  SUPUESTOS; se aparta del caso):** el caso reserva el stock por un tiempo
+  límite cuando el pago se rechaza. Como los tres medios de pago se aprueban o
+  rechazan en el momento, el stock se descuenta solo al aprobarse el pago y, si
+  se rechaza, no se crea el pedido: es el modelo habitual de las tiendas de
+  ropa en línea. Desaparece el estado 'Pendiente' y con él HU-22 (vigencia del
+  pedido pendiente). WorkManager y Recurso móvil siguen cubiertos por otras
+  historias.
 
 Ver también: [Supuestos, DoR, DoD y requisitos del curso](SUPUESTOS.md).

@@ -1,6 +1,12 @@
 # HU-22 — Vigencia del pedido pendiente de pago
 
-> ⚠️ **Borrador.** Las historias del Sprint 2 y 3 son una base y se revisarán al cerrar el Hito 1. No implementar sin confirmar que el texto es definitivo.
+> ❌ **Eliminada el 2 de diciembre de 2026.** El stock se descuenta solo cuando
+> el pago se aprueba y los tres medios de pago (tarjeta de crédito, débito y
+> billetera electrónica) se aprueban o rechazan en el momento (HU-21). Si el
+> pago se rechaza no se crea el pedido, así que nunca hay un pedido 'Pendiente'
+> con stock separado que deba vencer. Es el modelo habitual de las tiendas de
+> ropa en línea; se aparta del caso de estudio, que reserva el stock por un
+> tiempo límite tras un rechazo. El texto original queda abajo como referencia.
 
 | Campo | Detalle |
 | :--- | :--- |
