@@ -515,6 +515,8 @@ private fun NavGraphBuilder.overlayGraph(
                     launchSingleTop = true
                     restoreState = true
                 }
+                // "Ver seguimiento de mi pedido" abre ese pedido; Atrás vuelve a Mis pedidos.
+                navController.navigate(Routes.orderDetail(pedidoId))
             },
         )
     }
