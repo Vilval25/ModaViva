@@ -59,6 +59,11 @@ data class ItemPedido(
     val precioUnitario: Double,
     val subtotal: Double,
     val usoProbadorVirtual: Boolean = false,
+    /**
+     * Precio sin promoción al momento de comprar (HU-25 CA-03). Los pedidos
+     * anteriores a este campo no lo tienen y usan el precio actual del catálogo.
+     */
+    val precioRegular: Double? = null,
 )
 
 /**
