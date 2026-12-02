@@ -27,9 +27,7 @@ class ComputeCustomerDashboardUseCase @Inject constructor() {
     ): DashboardActividadResumen {
         val pedidosEnRango = pedidos.filter { it.creadoEnMillis.enRango(desdeMillis, hastaMillis) }
         val pedidosAnulados = pedidosEnRango.count { it.estado == EstadoPedido.ANULADO }
-        val pedidosAprobados = pedidosEnRango.filter {
-            it.estado != EstadoPedido.ANULADO && it.estado != EstadoPedido.PENDIENTE
-        }
+        val pedidosAprobados = pedidosEnRango.filter { it.estado != EstadoPedido.ANULADO }
 
         val pruebasFiltradas = pruebasVirtuales.filter {
             it.fechaEpochMillis.enRango(desdeMillis, hastaMillis)

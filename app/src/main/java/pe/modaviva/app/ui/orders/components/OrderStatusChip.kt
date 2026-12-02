@@ -16,7 +16,6 @@ import pe.modaviva.app.domain.model.EstadoPedido
 @Composable
 fun ChipEstadoPedido(estado: EstadoPedido) {
     val (fondo, texto) = when (estado) {
-        EstadoPedido.PENDIENTE -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f) to MaterialTheme.colorScheme.error
         EstadoPedido.APROBADO -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
         EstadoPedido.EN_PREPARACION -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
         EstadoPedido.DESPACHADO -> Color(0xFFE0F2FE) to Color(0xFF0369A1)

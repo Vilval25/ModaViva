@@ -80,13 +80,6 @@ class ComputeCustomerDashboardUseCaseTest {
                 items = listOf(ItemPedido("A2", "A2", "A2", "", "M", 1, 500.0, 500.0)),
             ),
             pedidoBase(
-                id = "p3",
-                estado = EstadoPedido.PENDIENTE,
-                creadoEnMillis = epoch(2026, 10, 1),
-                total = 150.0,
-                items = listOf(ItemPedido("A3", "A3", "A3", "", "M", 1, 150.0, 150.0)),
-            ),
-            pedidoBase(
                 id = "p4",
                 estado = EstadoPedido.DESPACHADO,
                 creadoEnMillis = epoch(2026, 10, 5),

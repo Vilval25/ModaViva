@@ -4,10 +4,10 @@ import java.time.Instant
 import java.time.temporal.ChronoUnit
 
 /**
- * Estados oficiales del pedido según el caso de estudio ModaViva (HU-21, HU-22, HU-23).
+ * Estados del pedido (HU-21, HU-23). Un pedido nace 'Aprobado' cuando se
+ * aprueba el pago; no hay estado 'Pendiente' (SUPUESTOS → Stock solo al pagar).
  */
 enum class EstadoPedido(val codigo: String, val etiqueta: String) {
-    PENDIENTE("PENDIENTE", "Pendiente de pago"),
     APROBADO("APROBADO", "Aprobado"),
     EN_PREPARACION("EN_PREPARACION", "En preparación"),
     DESPACHADO("DESPACHADO", "Despachado"),
@@ -15,8 +15,12 @@ enum class EstadoPedido(val codigo: String, val etiqueta: String) {
     ANULADO("ANULADO", "Anulado");
 
     companion object {
+        /**
+         * Un código desconocido solo aparece en pedidos de prueba anteriores al
+         * cambio (estado 'PENDIENTE', nunca pagados): se tratan como anulados.
+         */
         fun desdeCodigo(codigo: String?): EstadoPedido {
-            if (codigo.isNullOrBlank()) return PENDIENTE
+            if (codigo.isNullOrBlank()) return ANULADO
             val limpio = codigo.trim().uppercase()
                 .replace("Á", "A")
                 .replace("É", "E")
@@ -27,7 +31,7 @@ enum class EstadoPedido(val codigo: String, val etiqueta: String) {
             return entries.firstOrNull {
                 it.codigo.equals(limpio, ignoreCase = true) ||
                         it.etiqueta.equals(codigo.trim(), ignoreCase = true)
-            } ?: PENDIENTE
+            } ?: ANULADO
         }
     }
 }
@@ -43,7 +47,7 @@ data class HitoPedido(
 )
 
 /**
- * Prenda incluida dentro de un pedido confirmado o pendiente.
+ * Prenda incluida en un pedido.
  */
 data class ItemPedido(
     val prendaId: String,
@@ -58,7 +62,7 @@ data class ItemPedido(
 )
 
 /**
- * Modelo principal de un Pedido de ModaViva (HU-21, HU-22, HU-23, HU-24, HU-25).
+ * Modelo principal de un Pedido de ModaViva (HU-21, HU-23, HU-24, HU-25).
  */
 data class Pedido(
     val id: String,
@@ -86,7 +90,6 @@ data class Pedido(
     val cuponAplicado: String? = null,
     val creadoEnMillis: Long = System.currentTimeMillis(),
     val actualizadoEnMillis: Long = System.currentTimeMillis(),
-    val venceEnMillis: Long? = null,
     val entregadoEnMillis: Long? = null,
     val empresaTransporte: String? = null,
     val numeroSeguimiento: String? = null,
@@ -98,22 +101,6 @@ data class Pedido(
 
     val esRecojoEnTienda: Boolean
         get() = tipoEntrega.equals("recojo", ignoreCase = true)
-
-    /**
-     * Segundos restantes para que venza la reserva de 30 minutos de un pedido PENDIENTE (HU-22 CA-01, CA-02).
-     */
-    fun segundosRestantesPago(ahoraMillis: Long = System.currentTimeMillis()): Long {
-        if (estado != EstadoPedido.PENDIENTE) return 0L
-        val limite = venceEnMillis ?: (creadoEnMillis + DURACION_RESERVA_MS)
-        return ((limite - ahoraMillis) / 1000L).coerceAtLeast(0L)
-    }
-
-    /**
-     * Indica si el pedido pendiente ya superó los 30 minutos sin pago (HU-22 CA-04).
-     */
-    fun haVencidoReserva(ahoraMillis: Long = System.currentTimeMillis()): Boolean {
-        return estado == EstadoPedido.PENDIENTE && segundosRestantesPago(ahoraMillis) <= 0L
-    }
 
     /**
      * HU-23 CA-08 y HU-24 CA-01:
@@ -131,7 +118,6 @@ data class Pedido(
     }
 
     companion object {
-        const val DURACION_RESERVA_MS: Long = 30L * 60L * 1000L // 30 minutos (HU-22)
         const val VENTANA_POSTVENTA_DIAS: Long = 7L // 7 días calendario (HU-24)
     }
 }

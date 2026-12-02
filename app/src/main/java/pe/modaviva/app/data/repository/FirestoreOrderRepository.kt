@@ -1,19 +1,13 @@
 package pe.modaviva.app.data.repository
 
-import pe.modaviva.app.domain.model.TipoNotificacion
-import pe.modaviva.app.domain.repository.NotificacionRepository
-import android.content.Context
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.SetOptions
 import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.functions.FirebaseFunctionsException
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.tasks.await
 import pe.modaviva.app.domain.model.DatosTarjetaNueva
 import pe.modaviva.app.domain.model.EstadoPedido
@@ -26,21 +20,15 @@ import pe.modaviva.app.domain.model.SolicitudPago
 import pe.modaviva.app.domain.model.TarjetaGuardada
 import pe.modaviva.app.domain.model.TipoMedioPago
 import pe.modaviva.app.domain.repository.CartRepository
-import pe.modaviva.app.domain.repository.CatalogoRepository
 import pe.modaviva.app.domain.repository.OrderRepository
-import pe.modaviva.app.domain.repository.SessionRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class FirestoreOrderRepository @Inject constructor(
-    @ApplicationContext private val context: Context,
     private val firestore: FirebaseFirestore,
     private val auth: FirebaseAuth,
     private val cartRepository: CartRepository,
-    private val catalogoRepository: CatalogoRepository,
-    private val sessionRepository: SessionRepository,
-    private val notificaciones: NotificacionRepository,
     private val functions: FirebaseFunctions,
 ) : OrderRepository {
 
@@ -199,105 +187,6 @@ class FirestoreOrderRepository @Inject constructor(
         resultado
     }
 
-    override suspend fun confirmarPagoPedidoPendiente(
-        pedidoId: String,
-        medioPago: TipoMedioPago,
-        resumenMedioPago: String,
-    ): Result<Pedido> = runCatching {
-        val uid = auth.currentUser?.uid ?: throw IllegalStateException("Usuario no autenticado")
-        val docRef = firestore.collection(CLIENTES).document(uid).collection(PEDIDOS).document(pedidoId)
-        val snapshot = docRef.get().await()
-        if (!snapshot.exists()) throw IllegalArgumentException("Pedido no encontrado")
-
-        val pedidoActual = mapearPedido(snapshot.id, snapshot.data!!)
-            ?: throw IllegalStateException("Error al leer datos del pedido")
-
-        val ahora = System.currentTimeMillis()
-        val nuevoHito = HitoPedido(
-            estado = EstadoPedido.APROBADO,
-            titulo = "Pago aprobado",
-            descripcion = "Pago regularizado y confirmado mediante $resumenMedioPago.",
-            fechaEpochMillis = ahora,
-        )
-
-        val pedidoActualizado = pedidoActual.copy(
-            estado = EstadoPedido.APROBADO,
-            medioPago = medioPago,
-            resumenMedioPago = resumenMedioPago,
-            actualizadoEnMillis = ahora,
-            venceEnMillis = null,
-            hitos = pedidoActual.hitos + nuevoHito,
-        )
-
-        docRef.set(pedidoAMap(pedidoActualizado), SetOptions.merge()).await()
-        avisarCambioDeEstado(pedidoActual, pedidoActualizado)
-        pedidoActualizado
-    }
-
-    override suspend fun anularPedidoVencido(pedidoId: String): Result<Pedido> = runCatching {
-        val uid = auth.currentUser?.uid ?: throw IllegalStateException("Usuario no autenticado")
-        val docRef = firestore.collection(CLIENTES).document(uid).collection(PEDIDOS).document(pedidoId)
-        val snapshot = docRef.get().await()
-        if (!snapshot.exists()) throw IllegalArgumentException("Pedido no encontrado")
-
-        val pedidoActual = mapearPedido(snapshot.id, snapshot.data!!)
-            ?: throw IllegalStateException("Error al leer datos del pedido")
-
-        val ahora = System.currentTimeMillis()
-        val nuevoHito = HitoPedido(
-            estado = EstadoPedido.ANULADO,
-            titulo = "Pedido anulado por vencimiento",
-            descripcion = "Transcurrieron los 30 minutos sin confirmación de pago. El stock ha sido liberado.",
-            fechaEpochMillis = ahora,
-        )
-
-        val pedidoActualizado = pedidoActual.copy(
-            estado = EstadoPedido.ANULADO,
-            actualizadoEnMillis = ahora,
-            hitos = pedidoActual.hitos + nuevoHito,
-        )
-
-        docRef.set(pedidoAMap(pedidoActualizado), SetOptions.merge()).await()
-        avisarCambioDeEstado(pedidoActual, pedidoActualizado)
-
-        // HU-22 CA-05: Al anularse, devolver prendas con stock al carrito
-        for (item in pedidoActual.items) {
-            cartRepository.agregarAlCarrito(
-                prendaId = item.prendaId,
-                talla = item.talla,
-                colorNombre = "Predeterminado",
-                colorHex = "#000000",
-                cantidad = item.cantidad,
-                precioAlAgregar = item.precioUnitario,
-            )
-        }
-
-        pedidoActualizado
-    }
-
-    /** HU-18: aviso cuando un pedido cambia de estado (solo si el estado cambió). */
-    private fun avisarCambioDeEstado(anterior: Pedido, actual: Pedido) {
-        if (anterior.estado == actual.estado) return
-        val texto = when (actual.estado) {
-            EstadoPedido.APROBADO -> "Tu pago fue confirmado."
-            EstadoPedido.EN_PREPARACION -> if (actual.esRecojoEnTienda) {
-                "Tu pedido está listo para recoger en ${actual.tiendaRecojoNombre ?: "tienda"}."
-            } else {
-                "Estamos preparando tus prendas."
-            }
-            EstadoPedido.DESPACHADO -> "Tu pedido va en camino."
-            EstadoPedido.ENTREGADO -> "Tu pedido fue entregado. Tienes 7 días para solicitar cambio o devolución."
-            EstadoPedido.ANULADO -> "La reserva venció sin pago y el pedido se anuló."
-            EstadoPedido.PENDIENTE -> "Tu pedido está pendiente de pago."
-        }
-        notificaciones.crear(
-            tipo = TipoNotificacion.PEDIDO,
-            titulo = "Pedido ${actual.numeroPedido}: ${actual.estado.etiqueta}",
-            texto = texto,
-            refId = actual.id,
-        )
-    }
-
     override suspend fun registrarTarjeta(datos: DatosTarjetaNueva): Result<ResultadoRegistroTarjeta> = runCatching {
         val payload = mapOf(
             "numero" to datos.numero,
@@ -407,67 +296,11 @@ class FirestoreOrderRepository @Inject constructor(
             cuponAplicado = data["cuponAplicado"] as? String,
             creadoEnMillis = (data["creadoEnMillis"] as? Number)?.toLong() ?: System.currentTimeMillis(),
             actualizadoEnMillis = (data["actualizadoEnMillis"] as? Number)?.toLong() ?: System.currentTimeMillis(),
-            venceEnMillis = (data["venceEnMillis"] as? Number)?.toLong(),
             entregadoEnMillis = (data["entregadoEnMillis"] as? Number)?.toLong(),
             empresaTransporte = data["empresaTransporte"] as? String,
             numeroSeguimiento = data["numeroSeguimiento"] as? String,
             listoParaRecoger = data["listoParaRecoger"] as? Boolean ?: false,
             hitos = hitos,
-        )
-    }
-
-    private fun pedidoAMap(pedido: Pedido): Map<String, Any?> {
-        return mapOf(
-            "id" to pedido.id,
-            "numeroPedido" to pedido.numeroPedido,
-            "uidCliente" to pedido.uidCliente,
-            "estado" to pedido.estado.codigo,
-            "tipoEntrega" to pedido.tipoEntrega,
-            "direccionEntrega" to pedido.direccionEntrega,
-            "referenciaEntrega" to pedido.referenciaEntrega,
-            "distrito" to pedido.distrito,
-            "distritoSlug" to pedido.distritoSlug,
-            "tiendaRecojoId" to pedido.tiendaRecojoId,
-            "tiendaRecojoNombre" to pedido.tiendaRecojoNombre,
-            "tiendaRecojoDireccion" to pedido.tiendaRecojoDireccion,
-            "tiendaRecojoHorario" to pedido.tiendaRecojoHorario,
-            "destinatario" to pedido.destinatario,
-            "telefonoContacto" to pedido.telefonoContacto,
-            "medioPago" to pedido.medioPago.codigo,
-            "resumenMedioPago" to pedido.resumenMedioPago,
-            "subtotal" to pedido.subtotal,
-            "descuentoTotal" to pedido.descuentoTotal,
-            "costoEnvio" to pedido.costoEnvio,
-            "total" to pedido.total,
-            "cuponAplicado" to pedido.cuponAplicado,
-            "creadoEnMillis" to pedido.creadoEnMillis,
-            "actualizadoEnMillis" to pedido.actualizadoEnMillis,
-            "venceEnMillis" to pedido.venceEnMillis,
-            "entregadoEnMillis" to pedido.entregadoEnMillis,
-            "empresaTransporte" to pedido.empresaTransporte,
-            "numeroSeguimiento" to pedido.numeroSeguimiento,
-            "listoParaRecoger" to pedido.listoParaRecoger,
-            "items" to pedido.items.map {
-                mapOf(
-                    "prendaId" to it.prendaId,
-                    "codigo" to it.codigo,
-                    "nombre" to it.nombre,
-                    "fotoUrl" to it.fotoUrl,
-                    "talla" to it.talla,
-                    "cantidad" to it.cantidad,
-                    "precioUnitario" to it.precioUnitario,
-                    "subtotal" to it.subtotal,
-                    "usoProbadorVirtual" to it.usoProbadorVirtual,
-                )
-            },
-            "hitos" to pedido.hitos.map {
-                mapOf(
-                    "estado" to it.estado.codigo,
-                    "titulo" to it.titulo,
-                    "descripcion" to it.descripcion,
-                    "fechaEpochMillis" to it.fechaEpochMillis,
-                )
-            },
         )
     }
 

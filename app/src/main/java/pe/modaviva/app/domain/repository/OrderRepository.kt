@@ -7,7 +7,6 @@ import pe.modaviva.app.domain.model.ResultadoPago
 import pe.modaviva.app.domain.model.ResultadoRegistroTarjeta
 import pe.modaviva.app.domain.model.SolicitudPago
 import pe.modaviva.app.domain.model.TarjetaGuardada
-import pe.modaviva.app.domain.model.TipoMedioPago
 
 interface OrderRepository {
     fun observarPedidos(): Flow<List<Pedido>>
@@ -19,14 +18,6 @@ interface OrderRepository {
      * `crearPedido`). Un rechazo de la pasarela llega como [ResultadoPago.Rechazado], no como error.
      */
     suspend fun pagarPedido(solicitud: SolicitudPago): Result<ResultadoPago>
-
-    suspend fun confirmarPagoPedidoPendiente(
-        pedidoId: String,
-        medioPago: TipoMedioPago,
-        resumenMedioPago: String,
-    ): Result<Pedido>
-
-    suspend fun anularPedidoVencido(pedidoId: String): Result<Pedido>
 
     /**
      * HU-21 CA-04, CA-05: envía la tarjeta a la pasarela del servidor (Cloud Function
