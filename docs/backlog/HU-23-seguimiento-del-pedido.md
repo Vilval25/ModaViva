@@ -36,14 +36,14 @@ El pedido nace 'Aprobado' (HU-21) y avanza a 'En preparación', 'Despachado' (so
 
 ## Criterios de aceptación
 
-- [ ] **CA-01** Dado que no tengo sesión, cuando toco la pestaña Mis pedidos, entonces veo las opciones 'Iniciar sesión' y 'Crear cuenta' en lugar de la lista.
-- [ ] **CA-02** Dado que tengo sesión y aún no he hecho pedidos, cuando abro Mis pedidos, entonces veo un mensaje y un botón para ir a Inicio.
-- [ ] **CA-03** Dado que tengo pedidos, cuando abro la pestaña Mis pedidos, entonces veo cada uno con número, fecha, total y estado (Aprobado, En preparación, Despachado, Entregado o Anulado).
-- [ ] **CA-04** Dado que abro un pedido, cuando veo el detalle, entonces cada cambio de estado aparece en la línea de tiempo con fecha y hora.
-- [ ] **CA-05** Dado que el estado cambia en el back-office, cuando pasan como máximo 10 min, entonces la app lo refleja y recibo una notificación push, que también queda en Notificaciones.
-- [ ] **CA-06** Dado que el pedido pasa a 'Despachado', cuando veo el detalle, entonces se muestran la empresa de transporte y el número de seguimiento.
-- [ ] **CA-07** Dado que elegí recojo en tienda, cuando el pedido está listo, entonces recibo un aviso con la tienda y su horario.
-- [ ] **CA-08** Dado que el pedido está 'Entregado', cuando veo el detalle, entonces aparece 'Solicitar cambio o devolución'; en otros estados no aparece.
+- [x] **CA-01** Dado que no tengo sesión, cuando toco la pestaña Mis pedidos, entonces veo las opciones 'Iniciar sesión' y 'Crear cuenta' en lugar de la lista.
+- [x] **CA-02** Dado que tengo sesión y aún no he hecho pedidos, cuando abro Mis pedidos, entonces veo un mensaje y un botón para ir a Inicio.
+- [x] **CA-03** Dado que tengo pedidos, cuando abro la pestaña Mis pedidos, entonces veo cada uno con número, fecha, total y estado (Aprobado, En preparación, Despachado, Entregado o Anulado).
+- [x] **CA-04** Dado que abro un pedido, cuando veo el detalle, entonces cada cambio de estado aparece en la línea de tiempo con fecha y hora.
+- [x] **CA-05** Dado que el estado cambia en el back-office, cuando pasan como máximo 10 min, entonces la app lo refleja y recibo una notificación push, que también queda en Notificaciones.
+- [x] **CA-06** Dado que el pedido pasa a 'Despachado', cuando veo el detalle, entonces se muestran la empresa de transporte y el número de seguimiento.
+- [x] **CA-07** Dado que elegí recojo en tienda, cuando el pedido está listo, entonces recibo un aviso con la tienda y su horario.
+- [x] **CA-08** Dado que el pedido está 'Entregado', cuando veo el detalle, entonces aparece 'Solicitar cambio o devolución'; en otros estados no aparece.
 
 ## Tecnologías
 
