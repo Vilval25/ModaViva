@@ -65,6 +65,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import pe.modaviva.app.R
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.foundation.layout.width
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -160,6 +162,10 @@ fun AddressesScreen(
                         items(state.direcciones, key = { it.id }) { direccion ->
                             DireccionCard(
                                 direccion = direccion,
+                                // HU-20 CA-06: distritos donde no llega el despacho.
+                                sinCobertura = state.tarifasDisponibles.any {
+                                    it.id == direccion.distritoSlug && !it.cobertura
+                                },
                                 onEdit = {
                                     direccionEnEdicion = direccion
                                     showFormDialog = true
@@ -207,6 +213,7 @@ fun AddressesScreen(
 @Composable
 private fun DireccionCard(
     direccion: DireccionEntrega,
+    sinCobertura: Boolean,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onSetPrincipal: () -> Unit,
@@ -274,6 +281,23 @@ private fun DireccionCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+
+            if (sinCobertura) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Outlined.ErrorOutline,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Sin cobertura de despacho",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
 
             if (!direccion.esPrincipal) {
                 Spacer(modifier = Modifier.height(4.dp))
