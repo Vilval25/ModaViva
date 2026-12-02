@@ -169,6 +169,9 @@ class FirestoreOrderRepository @Inject constructor(
                     )
                 },
                 "guardarTarjeta" to solicitud.guardarTarjeta,
+                "billetera" to solicitud.billetera?.let {
+                    mapOf("celular" to it.celular, "codigo" to it.codigo)
+                },
             ),
             "prendasProbadas" to solicitud.prendasProbadas,
             "totalEsperado" to solicitud.totalEsperado,
@@ -185,7 +188,6 @@ class FirestoreOrderRepository @Inject constructor(
         val numero = res["numeroPedido"] as? String
         val resultado = when (res["estado"] as? String) {
             "APROBADO" -> ResultadoPago.Aprobado(pedidoId!!, numero!!)
-            "PENDIENTE" -> ResultadoPago.Pendiente(pedidoId!!, numero!!)
             else -> ResultadoPago.Rechazado(
                 res["motivo"] as? String ?: "La pasarela rechazó el pago.",
             )

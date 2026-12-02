@@ -56,6 +56,8 @@ import androidx.compose.ui.res.stringResource
 import pe.modaviva.app.R
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -396,6 +398,39 @@ fun CheckoutPaymentScreen(
                         )
                     }
                 }
+            }
+
+            // Billetera Yape / Plin: celular y código de aprobación, respuesta inmediata (HU-21 CA-11)
+            if (state.medioSeleccionado == TipoMedioPago.BILLETERA_ELECTRONICA) {
+                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                Text(
+                    text = "Datos de tu billetera (Modo Sandbox)",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = "Abre Yape o Plin, genera tu código de aprobación y escríbelo aquí. El pago se confirma al momento.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedTextField(
+                    value = state.celularBilletera,
+                    onValueChange = viewModel::onCelularBilleteraChanged,
+                    label = { Text("Número de celular") },
+                    placeholder = { Text("987654321") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = state.codigoBilletera,
+                    onValueChange = viewModel::onCodigoBilleteraChanged,
+                    label = { Text("Código de aprobación") },
+                    placeholder = { Text("6 dígitos") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
 
             Spacer(modifier = Modifier.height(24.dp))
