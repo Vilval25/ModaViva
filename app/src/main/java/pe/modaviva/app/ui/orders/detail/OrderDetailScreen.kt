@@ -205,11 +205,13 @@ fun OrderDetailScreen(
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = "Courier: ${p.empresaTransporte ?: "Olva Courier"}",
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                    )
+                                    p.empresaTransporte?.takeIf { it.isNotBlank() }?.let { empresa ->
+                                        Text(
+                                            text = "Courier: $empresa",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                        )
+                                    }
                                     Text(
                                         text = "Número de seguimiento: ${p.numeroSeguimiento}",
                                         style = MaterialTheme.typography.bodySmall,
@@ -234,8 +236,8 @@ fun OrderDetailScreen(
                         }
                     }
 
-                    // HU-23 CA-07: Banner de Recojo en Tienda
-                    if (p.esRecojoEnTienda && p.listoParaRecoger) {
+                    // HU-23 CA-07: Banner de Recojo en Tienda (hasta que el cliente lo recoge)
+                    if (p.esRecojoEnTienda && p.listoParaRecoger && p.estado == EstadoPedido.EN_PREPARACION) {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             colors = CardDefaults.cardColors(
@@ -370,9 +372,11 @@ fun OrderDetailScreen(
 
 @Composable
 private fun LineaDeTiempoVertical(hitos: List<HitoPedido>) {
+    // Los hitos los agrega el servidor; se muestran del más antiguo al más reciente (CA-04).
+    val ordenados = hitos.sortedBy { it.fechaEpochMillis }
     Column(modifier = Modifier.fillMaxWidth()) {
-        hitos.forEachIndexed { index, hito ->
-            val esUltimo = index == hitos.size - 1
+        ordenados.forEachIndexed { index, hito ->
+            val esUltimo = index == ordenados.size - 1
             Row(modifier = Modifier.fillMaxWidth()) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(
@@ -391,7 +395,7 @@ private fun LineaDeTiempoVertical(hitos: List<HitoPedido>) {
                             modifier = Modifier.size(14.dp),
                         )
                     }
-                    if (index < hitos.size - 1) {
+                    if (index < ordenados.size - 1) {
                         Box(
                             modifier = Modifier
                                 .width(2.dp)
