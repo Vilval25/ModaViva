@@ -31,6 +31,9 @@ import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlinx.coroutines.withTimeoutOrNull
+import pe.modaviva.app.domain.model.aDestinoEntrega
+import pe.modaviva.app.domain.repository.DireccionRepository
 
 @HiltViewModel
 class CheckoutSummaryViewModel @Inject constructor(
@@ -41,6 +44,7 @@ class CheckoutSummaryViewModel @Inject constructor(
     private val checkoutSessionRepository: CheckoutSessionRepository,
     private val tiendaRepository: TiendaRepository,
     private val calculateNearestStoreForCartUseCase: CalculateNearestStoreForCartUseCase,
+    private val direccionRepository: DireccionRepository,
     private val reloj: Clock,
 ) : ViewModel() {
 
@@ -135,8 +139,26 @@ class CheckoutSummaryViewModel @Inject constructor(
                 recalcular()
             }
         } else {
-            recalcular()
+            viewModelScope.launch {
+                if (_uiState.value.distritoSeleccionado == null) usarDireccionPrincipal()
+                recalcular()
+            }
         }
+    }
+
+    /**
+     * HU-20 CA-02 y CA-04: al elegir despacho, se propone la dirección principal de
+     * Mis direcciones si su distrito tiene cobertura. El paso 2 la muestra elegida.
+     */
+    private suspend fun usarDireccionPrincipal() {
+        val principal = withTimeoutOrNull(3_000) { direccionRepository.observarDirecciones().first() }
+            ?.firstOrNull { it.esPrincipal }
+            ?: return
+        val tarifa = _uiState.value.distritosDisponibles
+            .firstOrNull { it.id == principal.distritoSlug && it.cobertura && it.costo > 0.0 }
+            ?: return
+        _uiState.update { it.copy(distritoSeleccionado = tarifa) }
+        checkoutSessionRepository.actualizarDestino(principal.aDestinoEntrega())
     }
 
     fun onDistritoChanged(tarifa: TarifaEnvio) {

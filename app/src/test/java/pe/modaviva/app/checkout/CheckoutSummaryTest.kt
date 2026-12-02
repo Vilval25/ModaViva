@@ -40,6 +40,8 @@ import java.time.ZoneId
 import pe.modaviva.app.domain.model.Tienda
 import pe.modaviva.app.domain.repository.TiendaRepository
 import pe.modaviva.app.domain.usecase.CalculateNearestStoreForCartUseCase
+import pe.modaviva.app.domain.model.DireccionEntrega
+import pe.modaviva.app.domain.repository.DireccionRepository
 
 
 /**
@@ -58,6 +60,8 @@ class CheckoutSummaryTest {
 
     private val sessionRepo = CheckoutSessionRepository()
 
+    private lateinit var fakeDireccionRepo: FakeDireccionRepository
+
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
@@ -65,6 +69,7 @@ class CheckoutSummaryTest {
         fakeCatalogoRepo = FakeCatalogoRepository()
         fakeStockRepo = FakeStockRepository()
         fakeBackendRepo = FakeBackendRepository()
+        fakeDireccionRepo = FakeDireccionRepository()
         sessionRepo.limpiarDestino()
     }
 
@@ -82,6 +87,7 @@ class CheckoutSummaryTest {
             checkoutSessionRepository = sessionRepo,
             tiendaRepository = FakeTiendaRepository(),
             calculateNearestStoreForCartUseCase = CalculateNearestStoreForCartUseCase(),
+            direccionRepository = fakeDireccionRepo,
             reloj = relojFijo,
         )
     }
@@ -327,6 +333,46 @@ class CheckoutSummaryTest {
                 TarifaEnvio("sin-precio", "Santa Rosa", true, 0.0, 0),
             )
         )
+    }
+
+    private class FakeDireccionRepository : DireccionRepository {
+        val direcciones = MutableStateFlow<List<DireccionEntrega>>(emptyList())
+        override fun observarDirecciones(): Flow<List<DireccionEntrega>> = direcciones
+        override suspend fun guardarDireccion(direccion: DireccionEntrega): Result<Unit> = Result.success(Unit)
+        override suspend fun eliminarDireccion(direccionId: String): Result<Unit> = Result.success(Unit)
+        override suspend fun establecerPrincipal(direccionId: String): Result<Unit> = Result.success(Unit)
+    }
+
+    @Test
+    fun `HU-20 CA-02 y CA-04 al elegir despacho se propone la direccion principal`() = runBlocking {
+        val prenda = prendaBase(codigo = "BL-1001", precio = 100.0)
+        fakeCatalogoRepo.prendasFlow.value = listOf(prenda)
+        fakeStockRepo.stocksFlow.value = mapOf("BL-1001_M" to Stock("BL-1001_M", total = 10))
+        fakeCartRepo.itemsFlow.value = listOf(
+            CartItem(
+                varianteId = "BL-1001_M",
+                prendaId = "BL-1001",
+                talla = "M",
+                colorNombre = "Azul",
+                colorHex = "#0000FF",
+                cantidad = 1,
+                precioAlAgregar = 100.0,
+            )
+        )
+        fakeDireccionRepo.direcciones.value = listOf(
+            DireccionEntrega(id = "d1", alias = "Trabajo", direccion = "Calle 1", distrito = "Ancón", distritoSlug = "ancon"),
+            DireccionEntrega(
+                id = "d2", alias = "Casa", direccion = "Av. Grau 123", distrito = "San Isidro",
+                distritoSlug = "san-isidro", esPrincipal = true,
+            ),
+        )
+
+        val vm = crearViewModel()
+        vm.onTipoEntregaChanged(TipoEntregaUi.DELIVERY)
+
+        assertEquals("san-isidro", vm.uiState.value.distritoSeleccionado?.id)
+        assertEquals(8.0, vm.uiState.value.costoEnvio, 0.01)
+        assertEquals("Av. Grau 123", sessionRepo.destinoActual.value?.direccion)
     }
 
     private class FakeTiendaRepository : TiendaRepository {
