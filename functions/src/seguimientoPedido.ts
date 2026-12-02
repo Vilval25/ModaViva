@@ -29,8 +29,12 @@ interface Asignacion {
   cantidad: number;
 }
 
-/** Estados en los que las prendas aún están en la tienda y se pueden devolver al stock. */
-const ANULABLES_CON_DEVOLUCION = ["APROBADO", "EN_PREPARACION"];
+/**
+ * Estados en los que las prendas aún están en la tienda y se pueden devolver
+ * al stock. PENDIENTE solo existe en pedidos de prueba anteriores al cambio a
+ * "stock solo al pagar".
+ */
+const ANULABLES_CON_DEVOLUCION = ["APROBADO", "EN_PREPARACION", "PENDIENTE"];
 
 interface Novedad {
   /** Título del aviso en Notificaciones. */
