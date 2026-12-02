@@ -85,6 +85,10 @@ import pe.modaviva.app.R
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.navigationBarsPadding
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.TextButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -191,6 +195,8 @@ fun CheckoutSummaryScreen(
                                 tiendasElegibles = state.tiendasRecojoElegibles,
                                 tiendaSeleccionada = state.tiendaRecojoSeleccionada,
                                 hayStockSuficienteRecojo = state.hayStockSuficienteRecojo,
+                                pedirPermisoUbicacion = state.pedirPermisoUbicacion,
+                                onPermisoUbicacionRespondido = viewModel::onPermisoUbicacionRespondido,
                                 onTipoChanged = viewModel::onTipoEntregaChanged,
                                 onDistritoChanged = viewModel::onDistritoChanged,
                                 onTiendaChanged = viewModel::onTiendaRecojoChanged,
@@ -340,6 +346,45 @@ private fun AvisosRevalidacionCard(
 /**
  * Modalidad de entrega: Recojo (S/ 0) o Delivery (tarifa según distrito) (CA-03).
  */
+/**
+ * HU-20 CA-09: explica para qué se usa la ubicación antes del permiso del sistema.
+ * Si se rechaza, las tiendas se listan sin distancia y el flujo continúa.
+ */
+@Composable
+private fun PedirUbicacionCard(onRespuesta: (Boolean) -> Unit) {
+    val lanzador = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { resultado -> onRespuesta(resultado.values.any { it }) }
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(8.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Text(
+                text = "Usa tu ubicación para ver las tiendas de la más cercana a la más lejana.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                TextButton(onClick = { onRespuesta(false) }) { Text("Ahora no") }
+                TextButton(
+                    onClick = {
+                        lanzador.launch(
+                            arrayOf(
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION,
+                            ),
+                        )
+                    },
+                ) { Text("Usar mi ubicación") }
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ModalidadEntregaSection(
@@ -349,6 +394,8 @@ private fun ModalidadEntregaSection(
     tiendasElegibles: List<TiendaCartConDistancia>,
     tiendaSeleccionada: TiendaCartConDistancia?,
     hayStockSuficienteRecojo: Boolean,
+    pedirPermisoUbicacion: Boolean,
+    onPermisoUbicacionRespondido: (Boolean) -> Unit,
     onTipoChanged: (TipoEntregaUi) -> Unit,
     onDistritoChanged: (TarifaEnvio) -> Unit,
     onTiendaChanged: (TiendaCartConDistancia) -> Unit,
@@ -527,6 +574,10 @@ private fun ModalidadEntregaSection(
                         }
                     }
                 } else {
+                    if (pedirPermisoUbicacion) {
+                        PedirUbicacionCard(onRespuesta = onPermisoUbicacionRespondido)
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
                     MapaTiendasRecojo(
                         tiendas = tiendasElegibles,
                         seleccionada = tiendaSeleccionada,

@@ -20,6 +20,7 @@ import kotlinx.coroutines.withContext
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
+import pe.modaviva.app.domain.repository.UbicacionRepository
 
 sealed class ResultadoUbicacion {
     object Cargando : ResultadoUbicacion()
@@ -40,9 +41,14 @@ sealed class ResultadoUbicacion {
 @Singleton
 class LocationService @Inject constructor(
     @param:ApplicationContext private val context: Context,
-) {
+) : UbicacionRepository {
     private val fusedLocationClient: FusedLocationProviderClient =
         LocationServices.getFusedLocationProviderClient(context)
+
+    override fun tienePermiso(): Boolean = tienePermisoUbicacion()
+
+    override suspend fun ubicacionActual(): Pair<Double, Double>? =
+        (obtenerUbicacionActual() as? ResultadoUbicacion.Exito)?.let { it.lat to it.lng }
 
     fun tienePermisoUbicacion(): Boolean {
         val fineLocation = ContextCompat.checkSelfPermission(

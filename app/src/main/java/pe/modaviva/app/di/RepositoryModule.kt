@@ -45,10 +45,18 @@ import pe.modaviva.app.domain.repository.SessionRepository
 import pe.modaviva.app.domain.repository.StockRepository
 import pe.modaviva.app.domain.repository.TiendaRepository
 import javax.inject.Singleton
+import pe.modaviva.app.data.location.LocationService
+import pe.modaviva.app.domain.repository.UbicacionRepository
 
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindUbicacionRepository(
+        impl: LocationService,
+    ): UbicacionRepository
 
     @Binds
     @Singleton

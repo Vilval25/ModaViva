@@ -20,6 +20,8 @@ data class CheckoutSummaryUiState(
     val tiendasRecojoElegibles: List<TiendaCartConDistancia> = emptyList(),
     val tiendaRecojoSeleccionada: TiendaCartConDistancia? = null,
     val hayStockSuficienteRecojo: Boolean = true,
+    /** HU-20 CA-09: se ofrece usar la ubicación mientras no haya permiso ni respuesta. */
+    val pedirPermisoUbicacion: Boolean = false,
     val cuponInput: String = "",
     val cuponesAplicados: List<CuponAplicado> = emptyList(),
     val mensajeErrorCupon: String? = null,
