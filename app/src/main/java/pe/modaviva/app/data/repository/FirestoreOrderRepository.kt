@@ -257,6 +257,7 @@ class FirestoreOrderRepository @Inject constructor(
                 precioUnitario = (m["precioUnitario"] as? Number)?.toDouble() ?: 0.0,
                 subtotal = (m["subtotal"] as? Number)?.toDouble() ?: 0.0,
                 usoProbadorVirtual = m["usoProbadorVirtual"] as? Boolean ?: false,
+                precioRegular = (m["precioRegular"] as? Number)?.toDouble(),
             )
         }
 

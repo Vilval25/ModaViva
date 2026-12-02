@@ -150,6 +150,32 @@ class ComputeCustomerDashboardUseCaseTest {
     }
 
     @Test
+    fun `CA-03 usa el precio regular del momento de la compra y no el del catalogo actual`() {
+        // La promoción terminó y el precio regular subió después de la compra.
+        val catalogo = mapOf(
+            "CH-1002" to prendaBase("CH-1002", precio = 499.90, precioPromo = null),
+        )
+        val pedidos = listOf(
+            pedidoBase(
+                id = "p1",
+                estado = EstadoPedido.APROBADO,
+                creadoEnMillis = epoch(2026, 10, 12),
+                total = 369.90,
+                items = listOf(
+                    ItemPedido(
+                        "CH-1002", "CH-1002", "Chompa", "", "S", 1, 369.90, 369.90,
+                        precioRegular = 459.90,
+                    ),
+                ),
+            ),
+        )
+
+        val resumen = useCase(pedidos, catalogo, emptyList(), null, null, zona)
+
+        assertEquals(90.0, resumen.ahorroPorPromociones, 0.01)
+    }
+
+    @Test
     fun `CA-04 y CA-05 filtran por rango y detectan estado vacio`() {
         val pedidos = listOf(
             pedidoBase(

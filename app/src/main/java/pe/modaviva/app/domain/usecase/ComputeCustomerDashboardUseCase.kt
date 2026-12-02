@@ -79,7 +79,9 @@ class ComputeCustomerDashboardUseCase @Inject constructor() {
             val acc = acumuladoMensual.getOrPut(mes) { AcumuladorMes() }
 
             val ahorroPromoPedido = pedido.items.sumOf { item ->
-                val precioOriginal = catalogoPorCodigo[item.codigo]?.precio
+                // Precio regular guardado al comprar; si el pedido es antiguo y no lo
+                // tiene, se aproxima con el precio actual del catálogo.
+                val precioOriginal = (item.precioRegular ?: catalogoPorCodigo[item.codigo]?.precio)
                     ?.takeIf { it > item.precioUnitario }
                     ?: item.precioUnitario
                 ((precioOriginal - item.precioUnitario).coerceAtLeast(0.0)) * item.cantidad
