@@ -33,7 +33,7 @@ data class CheckoutPaymentUiState(
     val cvv: String = "",
     val titular: String = "",
     val guardarTarjetaParaProximas: Boolean = true,
-    /** Billetera (HU-21 CA-11): el celular se propone con el del perfil. */
+    /** Billetera (HU-21 CA-11): el celular se propone con el de contacto o el del perfil. */
     val celularBilletera: String = "",
     val codigoBilletera: String = "",
     val subtotal: Double = 0.0,
@@ -77,7 +77,11 @@ class CheckoutPaymentViewModel @Inject constructor(
                 total = tot,
                 cupon = cup,
                 titular = titularDefault,
-                celularBilletera = profile?.telefono?.filter { c -> c.isDigit() }?.takeLast(9).orEmpty(),
+                // El celular de contacto del paso 2 o, si no hay, el del perfil.
+                celularBilletera = checkoutSessionRepository.telefonoContacto.value
+                    .ifBlank { profile?.telefono.orEmpty() }
+                    .filter { c -> c.isDigit() }
+                    .takeLast(9),
             )
         }
 

@@ -430,7 +430,8 @@ fun CheckoutPaymentScreen(
                     label = { Text("Código de aprobación") },
                     placeholder = { Text("6 dígitos") },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                    // Numérico normal: como contraseña, los gestores de claves ofrecían guardarlo.
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
