@@ -69,7 +69,7 @@ estos archivos al cerrar cada hito; entre hitos no se edita.
 | :--- | :--- | :--- | :--- | :---: |
 | [HU-19 — Cálculo del pedido antes de pagar](HU-19-calculo-del-pedido-antes-de-pagar.md) | E5 | Perez | SEM 12 | 6/6 |
 | [HU-20 — Selección de la modalidad de entrega y Mis direcciones](HU-20-seleccion-de-la-modalidad-de-entrega-y-mis-direcciones.md) | E5 | Vila | SEM 12 – SEM 13 | 0/10 |
-| [HU-21 — Pago, métodos de pago guardados y confirmación del pedido](HU-21-pago-metodos-de-pago-guardados-y-confirmacion-del-pedido.md) | E5 | Rojas | SEM 12 – SEM 13 | 0/10 |
+| [HU-21 — Pago, métodos de pago guardados y confirmación del pedido](HU-21-pago-metodos-de-pago-guardados-y-confirmacion-del-pedido.md) | E5 | Rojas | SEM 12 – SEM 13 | 9/11 |
 | [HU-22 — Vigencia del pedido pendiente de pago](HU-22-vigencia-del-pedido-pendiente-de-pago.md) | E5 | Perez | SEM 13 | 0/5 |
 | [HU-23 — Seguimiento del pedido](HU-23-seguimiento-del-pedido.md) | E6 | Vila | SEM 14 | 0/8 |
 | [HU-24 — Solicitud de cambio o devolución](HU-24-solicitud-de-cambio-o-devolucion.md) | E6 | Rojas | SEM 14 | 0/7 |
@@ -107,5 +107,12 @@ respecto a la versión anterior".
   solo elige la talla, y el stock y el carrito van por prenda y talla. Al
   revisar el Sprint 2, ajustar HU-12 ("elige talla y color") y HU-13 (historial
   con color) en el mismo sentido.
+- **Tres medios de pago, sin contra entrega (HU-21, SUPUESTOS; se aparta del
+  caso):** el caso de estudio define 4 medios de pago, incluido contra entrega.
+  Se quita contra entrega por informal: el pedido no se prepara ni se despacha
+  sin pago. Quedan tarjeta de crédito, tarjeta de débito y billetera
+  electrónica (Yape / Plin); la billetera se paga con el celular y el código de
+  aprobación, y se aprueba o rechaza en el momento, como la tarjeta. HU-21 CA-01
+  se reescribe y CA-11 es nuevo; ambos se vuelven a verificar.
 
 Ver también: [Supuestos, DoR, DoD y requisitos del curso](SUPUESTOS.md).
