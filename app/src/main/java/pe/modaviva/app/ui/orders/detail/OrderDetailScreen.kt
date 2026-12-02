@@ -77,6 +77,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import pe.modaviva.app.R
 import pe.modaviva.app.ui.format.formatearFechaHora
+import androidx.compose.material.icons.filled.Close
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -375,6 +376,8 @@ private fun LineaDeTiempoVertical(hitos: List<HitoPedido>) {
     Column(modifier = Modifier.fillMaxWidth()) {
         ordenados.forEachIndexed { index, hito ->
             val esUltimo = index == ordenados.size - 1
+            // Una anulación no es un paso cumplido: va con X y en el color de error.
+            val anulado = hito.estado == EstadoPedido.ANULADO
             Row(modifier = Modifier.fillMaxWidth()) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(
@@ -382,14 +385,18 @@ private fun LineaDeTiempoVertical(hitos: List<HitoPedido>) {
                             .size(24.dp)
                             .clip(CircleShape)
                             .background(
-                                if (esUltimo) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
+                                when {
+                                    anulado -> MaterialTheme.colorScheme.error
+                                    esUltimo -> MaterialTheme.colorScheme.primary
+                                    else -> MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
+                                },
                             ),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Check,
+                            imageVector = if (anulado) Icons.Default.Close else Icons.Default.Check,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = if (anulado) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(14.dp),
                         )
                     }
