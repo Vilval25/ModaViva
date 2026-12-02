@@ -10,8 +10,9 @@ if (!getApps().length) {
   initializeApp();
 }
 
-type MedioPago = "TARJETA_CREDITO" | "TARJETA_DEBITO" | "BILLETERA_ELECTRONICA" | "CONTRA_ENTREGA";
-const MEDIOS: MedioPago[] = ["TARJETA_CREDITO", "TARJETA_DEBITO", "BILLETERA_ELECTRONICA", "CONTRA_ENTREGA"];
+/** Los 3 medios de pago; todos se aprueban o rechazan en el momento (SUPUESTOS → Pagos). */
+type MedioPago = "TARJETA_CREDITO" | "TARJETA_DEBITO" | "BILLETERA_ELECTRONICA";
+const MEDIOS: MedioPago[] = ["TARJETA_CREDITO", "TARJETA_DEBITO", "BILLETERA_ELECTRONICA"];
 
 interface SolicitudPedido {
   idempotencyKey: string;
@@ -39,7 +40,7 @@ interface SolicitudPedido {
 }
 
 interface ResultadoPedido {
-  estado: "APROBADO" | "PENDIENTE" | "RECHAZADO";
+  estado: "APROBADO" | "RECHAZADO";
   pedidoId?: string;
   numeroPedido?: string;
   motivo?: string;
@@ -51,10 +52,12 @@ interface Asignacion {
   cantidad: number;
 }
 
-const DURACION_RESERVA_MS = 30 * 60 * 1000; // HU-22
-
 /**
  * HU-21 — Pago y creación del pedido en el servidor.
+ *
+ * El stock se descuenta solo cuando el pago se aprueba: un pago rechazado no
+ * crea pedido ni separa stock, y no existe el estado 'Pendiente' (SUPUESTOS →
+ * Stock solo al pagar).
  *
  * - CA-03: la tarjeta nueva se procesa en la pasarela del servidor; solo se
  *   guardan marca, últimos 4, vencimiento y token.
@@ -155,14 +158,11 @@ export const crearPedido = onCall(async (request): Promise<ResultadoPedido> => {
     } else {
       throw new HttpsError("invalid-argument", "Elige una tarjeta o ingresa una nueva.");
     }
-  } else if (medio === "BILLETERA_ELECTRONICA") {
-    resumenMedio = "Billetera electrónica (Yape / Plin)";
   } else {
-    resumenMedio = "Pago contra entrega / Reserva 30 min";
+    resumenMedio = "Billetera electrónica (Yape / Plin)";
   }
 
-  const aprobado = medio !== "CONTRA_ENTREGA";
-  const codigoAutorizacion = aprobado ? randomBytes(4).toString("hex").toUpperCase() : null;
+  const codigoAutorizacion = randomBytes(4).toString("hex").toUpperCase();
 
   // 3. Transacción: correlativo + stock + pedido + operación + aviso.
   const probadas = new Set(Array.isArray(data.prendasProbadas) ? data.prendasProbadas : []);
@@ -225,7 +225,7 @@ export const crearPedido = onCall(async (request): Promise<ResultadoPedido> => {
       id: pedidoId,
       numeroPedido,
       uidCliente: uid,
-      estado: aprobado ? "APROBADO" : "PENDIENTE",
+      estado: "APROBADO",
       tipoEntrega,
       direccionEntrega: tipoEntrega === "recojo" ? tienda?.direccion ?? "" : data.entrega?.direccion ?? "",
       referenciaEntrega: tipoEntrega === "recojo" ? null : data.entrega?.referencia ?? null,
@@ -246,7 +246,6 @@ export const crearPedido = onCall(async (request): Promise<ResultadoPedido> => {
       cuponAplicado: resumen.cuponesAplicados[0]?.codigo ?? null,
       creadoEnMillis: ahora,
       actualizadoEnMillis: ahora,
-      venceEnMillis: aprobado ? null : ahora + DURACION_RESERVA_MS,
       entregadoEnMillis: null,
       empresaTransporte: null,
       numeroSeguimiento: null,
@@ -263,26 +262,20 @@ export const crearPedido = onCall(async (request): Promise<ResultadoPedido> => {
         usoProbadorVirtual: probadas.has(i.codigo),
       })),
       hitos: [
-        aprobado
-          ? {
-              estado: "APROBADO",
-              titulo: "Pago aprobado",
-              descripcion: `Pago confirmado mediante ${resumenMedio}. El stock ha sido reservado.`,
-              fechaEpochMillis: ahora,
-            }
-          : {
-              estado: "PENDIENTE",
-              titulo: "Reserva creada (30 min)",
-              descripcion: "Stock reservado temporalmente por 30 minutos mientras completas el pago.",
-              fechaEpochMillis: ahora,
-            },
+        {
+          estado: "APROBADO",
+          titulo: "Pago aprobado",
+          descripcion: `Pago confirmado mediante ${resumenMedio}.`,
+          fechaEpochMillis: ahora,
+        },
       ],
       solicitudPostventa: null,
-      // Datos solo del servidor: trazabilidad del cobro y del stock reservado.
+      // Datos solo del servidor: trazabilidad del cobro y de las unidades
+      // descontadas por tienda (se devuelven si la tienda anula el pedido).
       idempotencyKey: key,
-      stockReservado: asignaciones,
+      stockDescontado: asignaciones,
       pago: {
-        estado: aprobado ? "APROBADO" : "PENDIENTE",
+        estado: "APROBADO",
         codigoAutorizacion,
         tokenPasarela: tokenCobro,
         monto: resumen.total,
@@ -290,7 +283,7 @@ export const crearPedido = onCall(async (request): Promise<ResultadoPedido> => {
     });
 
     const res: ResultadoPedido = {
-      estado: aprobado ? "APROBADO" : "PENDIENTE",
+      estado: "APROBADO",
       pedidoId,
       numeroPedido,
     };
@@ -299,10 +292,8 @@ export const crearPedido = onCall(async (request): Promise<ResultadoPedido> => {
     // Aviso en la bandeja (HU-18); enviarPush lo manda como push (CA-08).
     tx.set(clienteRef.collection("notificaciones").doc(), {
       tipo: "PEDIDO",
-      titulo: aprobado ? `Pedido ${numeroPedido} aprobado` : `Pedido ${numeroPedido} reservado`,
-      texto: aprobado
-        ? `Tu pago de S/ ${resumen.total.toFixed(2)} fue confirmado. Te avisaremos cuando cambie el estado de tu pedido.`
-        : "Tienes 30 minutos para completar el pago antes de que se libere la reserva.",
+      titulo: `Pedido ${numeroPedido} aprobado`,
+      texto: `Tu pago de S/ ${resumen.total.toFixed(2)} fue confirmado. Te avisaremos cuando cambie el estado de tu pedido.`,
       creadaEn: FieldValue.serverTimestamp(),
       leida: false,
       refId: pedidoId,
