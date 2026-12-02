@@ -29,6 +29,8 @@ export interface ItemCalculado {
   cantidadOriginal: number;
   cantidadAprobada: number;
   precioUnitario: number;
+  /** Precio sin promoción; con precioUnitario da el ahorro por promoción (HU-25 CA-03). */
+  precioRegular: number;
   subtotal: number;
   agotado: boolean;
   cambioPrecio: boolean;
@@ -176,6 +178,7 @@ export async function calcularResumen(data: SolicitudCalculoPedido) {
       cantidadOriginal: item.cantidad,
       cantidadAprobada,
       precioUnitario: precioActual,
+      precioRegular: Math.max(redondear2(typeof pData.precio === "number" ? pData.precio : precioActual), precioActual),
       subtotal: subtotalLinea,
       agotado,
       cambioPrecio,
