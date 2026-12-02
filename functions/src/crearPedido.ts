@@ -277,6 +277,9 @@ export const crearPedido = onCall(async (request): Promise<ResultadoPedido> => {
         talla: i.talla,
         cantidad: i.cantidadAprobada,
         precioUnitario: i.precioUnitario,
+        // Se guarda al comprar: el dashboard calcula el ahorro con el precio
+        // de ese momento, no con el del catálogo actual (HU-25 CA-03).
+        precioRegular: i.precioRegular,
         subtotal: i.subtotal,
         usoProbadorVirtual: probadas.has(i.codigo),
       })),
