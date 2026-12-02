@@ -122,8 +122,10 @@ class CheckoutPaymentViewModel @Inject constructor(
         _uiState.update { it.copy(numeroTarjeta = soloDigitos, errorPago = null) }
     }
 
+    /** Se escriben solo dígitos y la barra se agrega sola: "1228" -> "12/28". */
     fun onVencimientoChanged(v: String) {
-        val limpio = v.filter { it.isDigit() || it == '/' }.take(5)
+        val digitos = v.filter { it.isDigit() }.take(4)
+        val limpio = if (digitos.length > 2) "${digitos.take(2)}/${digitos.drop(2)}" else digitos
         _uiState.update { it.copy(vencimiento = limpio, errorPago = null) }
     }
 

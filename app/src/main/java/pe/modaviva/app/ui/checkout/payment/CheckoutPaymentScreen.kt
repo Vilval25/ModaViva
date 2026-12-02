@@ -59,6 +59,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -350,6 +351,7 @@ fun CheckoutPaymentScreen(
                         label = { Text("Número de tarjeta") },
                         placeholder = { Text("4111 1111 1111 1111") },
                         singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(),
                     )
 
@@ -363,6 +365,7 @@ fun CheckoutPaymentScreen(
                             label = { Text("MM/AA") },
                             placeholder = { Text("12/28") },
                             singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.weight(1f),
                         )
                         OutlinedTextField(
@@ -371,6 +374,8 @@ fun CheckoutPaymentScreen(
                             label = { Text("CVV") },
                             placeholder = { Text("123") },
                             singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            visualTransformation = PasswordVisualTransformation(),
                             modifier = Modifier.weight(1f),
                         )
                     }
