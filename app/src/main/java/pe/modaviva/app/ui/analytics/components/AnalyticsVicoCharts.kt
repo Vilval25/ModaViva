@@ -46,6 +46,8 @@ import com.patrykandpatrick.vico.compose.m3.common.rememberM3VicoTheme
 import pe.modaviva.app.domain.model.ResumenMensualActividad
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import com.patrykandpatrick.vico.compose.cartesian.Zoom
+import com.patrykandpatrick.vico.compose.cartesian.rememberVicoZoomState
 
 private val LabelsMesKey = ExtraStore.Key<List<String>>()
 
@@ -128,6 +130,7 @@ private fun PurchasesByMonthChartCard(
                 ),
             ),
             modelProducer = modelProducer,
+            zoomState = sinAmpliar(),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(210.dp),
@@ -176,13 +179,23 @@ private fun TryOnVsPurchasedChartCard(
     ChartCardContainer(
         titulo = "Probadas vs. compradas",
         subtitulo = "Comparativa mensual entre pruebas virtuales y compras concretadas",
-        headerExtra = {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                LegendDot(color = probadasColor, texto = "Probadas")
-                LegendDot(color = compradasColor, texto = "Compradas")
+        headerExtra = if (meses.none { it.prendasProbadas > 0 }) null else {
+            {
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    LegendDot(color = probadasColor, texto = "Probadas")
+                    LegendDot(color = compradasColor, texto = "Compradas")
+                }
             }
         },
     ) {
+        if (meses.none { it.prendasProbadas > 0 }) {
+            Text(
+                text = "Aún no usaste el probador virtual en este periodo. Cuando pruebes prendas, aquí verás cuántas terminaste comprando.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            return@ChartCardContainer
+        }
         CartesianChartHost(
             chart = rememberCartesianChart(
                 rememberColumnCartesianLayer(columnProvider = columnProvider),
@@ -195,6 +208,7 @@ private fun TryOnVsPurchasedChartCard(
                 ),
             ),
             modelProducer = modelProducer,
+            zoomState = sinAmpliar(),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(210.dp),
@@ -243,12 +257,23 @@ private fun MonthlySavingsLineChartCard(
                 ),
             ),
             modelProducer = modelProducer,
+            zoomState = sinAmpliar(),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(200.dp),
         )
     }
 }
+
+/**
+ * Sin zoom inicial hacia adentro: con pocos meses Vico ampliaba las barras hasta
+ * llenar el ancho. Si hay muchos meses, se aleja para que entren todos.
+ */
+@Composable
+private fun sinAmpliar() = rememberVicoZoomState(
+    zoomEnabled = false,
+    initialZoom = remember { Zoom.min(Zoom.fixed(), Zoom.Content) },
+)
 
 @Composable
 private fun ChartCardContainer(

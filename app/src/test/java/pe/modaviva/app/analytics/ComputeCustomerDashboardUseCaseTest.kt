@@ -199,5 +199,23 @@ class ComputeCustomerDashboardUseCaseTest {
         assertTrue(fueraDeRango.sinDatosEnRango)
         assertEquals(0, fueraDeRango.totalPedidosAprobados)
     }
-}
 
+    @Test
+    fun `el grafico muestra todos los meses del rango aunque no tengan compras`() {
+        val pedidos = listOf(
+            pedidoBase(
+                id = "p1",
+                estado = EstadoPedido.APROBADO,
+                creadoEnMillis = epoch(2026, 12, 2),
+                total = 389.90,
+                items = listOf(ItemPedido("A1", "A1", "A1", "", "M", 1, 389.90, 389.90)),
+            ),
+        )
+
+        val resumen = useCase(pedidos, emptyMap(), emptyList(), epoch(2026, 9, 2), null, zona)
+
+        assertEquals(listOf("Sep", "Oct", "Nov", "Dic"), resumen.meses.map { it.etiquetaMes })
+        assertEquals(0.0, resumen.meses[0].montoComprado, 0.01)
+        assertEquals(389.90, resumen.meses[3].montoComprado, 0.01)
+    }
+}

@@ -109,10 +109,15 @@ class ComputeCustomerDashboardUseCase @Inject constructor() {
             }
         }
 
-        val mesesOrdenados = acumuladoMensual.keys.sorted()
+        // Todos los meses del rango, también los que no tienen actividad, para que
+        // el gráfico muestre la evolución (con un solo mes la barra llenaba el ancho).
+        val conActividad = acumuladoMensual.keys.sorted()
+        val inicio = minOf(desdeMillis?.let { mesDe(it, zoneId) } ?: conActividad.first(), conActividad.first())
+        val fin = maxOf(hastaMillis?.let { mesDe(it, zoneId) } ?: conActividad.last(), conActividad.last())
+        val mesesOrdenados = generateSequence(inicio) { it.plusMonths(1) }.takeWhile { it <= fin }.toList()
         val abarcaVariosAnios = mesesOrdenados.map { it.year }.distinct().size > 1
         val resumenesMensuales = mesesOrdenados.map { ym ->
-            val acc = acumuladoMensual.getValue(ym)
+            val acc = acumuladoMensual[ym] ?: AcumuladorMes()
             ResumenMensualActividad(
                 anioMes = ym,
                 etiquetaMes = formatearMes(ym, abarcaVariosAnios),
@@ -144,6 +149,9 @@ class ComputeCustomerDashboardUseCase @Inject constructor() {
         if (hasta != null && this > hasta) return false
         return true
     }
+
+    private fun mesDe(millis: Long, zoneId: ZoneId): YearMonth =
+        Instant.ofEpochMilli(millis).atZone(zoneId).let { YearMonth.of(it.year, it.month) }
 
     private fun formatearMes(ym: YearMonth, incluirAnio: Boolean): String {
         val nombre = MESES_ES.getOrElse(ym.monthValue - 1) { ym.month.name.take(3) }
