@@ -1,4 +1,4 @@
-package pe.modaviva.app.ui.product.components
+package pe.modaviva.app.ui.probador.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -61,14 +61,14 @@ import coil3.request.crossfade
 import pe.modaviva.app.domain.model.RecomendacionTalla
 import pe.modaviva.app.ui.component.MvImageGalleryDialog
 import pe.modaviva.app.ui.components.MvPrimaryButton
-import pe.modaviva.app.ui.product.TryOnUiState
 import androidx.compose.ui.res.stringResource
 import pe.modaviva.app.R
+import pe.modaviva.app.ui.probador.PruebaVirtualUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun VirtualTryOnSheet(
-    state: TryOnUiState,
+fun PruebaVirtualSheet(
+    estado: PruebaVirtualUiState,
     prendaNombre: String,
     tallaSeleccionada: String?,
     recomendacion: RecomendacionTalla = RecomendacionTalla.SinDatosSuficientes,
@@ -79,7 +79,7 @@ fun VirtualTryOnSheet(
     onGuardar: () -> Unit = {},
     onDescartar: () -> Unit = {},
 ) {
-    if (state is TryOnUiState.Idle) return
+    if (estado is PruebaVirtualUiState.Inactivo) return
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
@@ -121,10 +121,10 @@ fun VirtualTryOnSheet(
                 textAlign = TextAlign.Center,
             )
 
-            when (state) {
-                TryOnUiState.Idle -> Unit
+            when (estado) {
+                PruebaVirtualUiState.Inactivo -> Unit
 
-                TryOnUiState.Loading -> {
+                PruebaVirtualUiState.Cargando -> {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth(0.78f)
@@ -156,7 +156,7 @@ fun VirtualTryOnSheet(
                     }
                 }
 
-                is TryOnUiState.Error -> {
+                is PruebaVirtualUiState.Error -> {
                     Surface(
                         color = MaterialTheme.colorScheme.errorContainer,
                         shape = RoundedCornerShape(16.dp),
@@ -180,7 +180,7 @@ fun VirtualTryOnSheet(
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                             )
                             Text(
-                                text = state.mensaje,
+                                text = estado.mensaje,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                                 textAlign = TextAlign.Center,
@@ -206,8 +206,8 @@ fun VirtualTryOnSheet(
                     }
                 }
 
-                is TryOnUiState.Success -> {
-                    val resultado = state.resultado
+                is PruebaVirtualUiState.Exito -> {
+                    val resultado = estado.resultado
                     var mostrarOriginal by remember(resultado.resultadoUrl) { mutableStateOf(false) }
                     var mostrarZoom by remember(resultado.resultadoUrl) { mutableStateOf(false) }
                     val tieneOriginal = resultado.fotoOriginalUrl.isNotBlank()
@@ -322,7 +322,7 @@ fun VirtualTryOnSheet(
 
                     // HU-12 CA-03: tiempo de espera de esta generación (meta: menos de 30 s).
                     if (!resultado.cached) {
-                        state.segundosEspera?.let { seg ->
+                        estado.segundosEspera?.let { seg ->
                             Text(
                                 text = "Generada en ${String.format(java.util.Locale.US, "%.1f", seg)} s",
                                 style = MaterialTheme.typography.labelSmall,
@@ -369,7 +369,7 @@ fun VirtualTryOnSheet(
                     ) {
                         OutlinedButton(
                             onClick = onGuardar,
-                            enabled = !resultado.guardada && !state.accionEnCurso,
+                            enabled = !resultado.guardada && !estado.accionEnCurso,
                             modifier = Modifier.weight(1f),
                         ) {
                             Icon(
@@ -382,7 +382,7 @@ fun VirtualTryOnSheet(
                         }
                         OutlinedButton(
                             onClick = onDescartar,
-                            enabled = !state.accionEnCurso,
+                            enabled = !estado.accionEnCurso,
                             modifier = Modifier.weight(1f),
                         ) {
                             Icon(Icons.Outlined.DeleteOutline, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -390,11 +390,11 @@ fun VirtualTryOnSheet(
                             Text("Descartar")
                         }
                     }
-                    if (state.accionEnCurso) {
+                    if (estado.accionEnCurso) {
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     }
 
-                    TextButton(onClick = onRegenerate, enabled = !state.accionEnCurso) {
+                    TextButton(onClick = onRegenerate, enabled = !estado.accionEnCurso) {
                         Icon(
                             imageVector = Icons.Outlined.Refresh,
                             contentDescription = null,

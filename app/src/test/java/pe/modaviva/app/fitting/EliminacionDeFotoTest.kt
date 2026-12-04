@@ -16,10 +16,10 @@ import pe.modaviva.app.domain.model.ConstanciaEliminacionFoto
 import pe.modaviva.app.domain.model.UserProfile
 import pe.modaviva.app.domain.model.sinFotoProbador
 import pe.modaviva.app.domain.repository.FittingRepository
-import pe.modaviva.app.ui.fitting.deletion.EliminacionDeFoto
-import pe.modaviva.app.ui.fitting.deletion.EstadoEliminacion
-import pe.modaviva.app.ui.fitting.deletion.MotivoFallo
-import pe.modaviva.app.ui.fitting.deletion.fechaConstancia
+import pe.modaviva.app.ui.probador.deletion.EliminacionDeFoto
+import pe.modaviva.app.ui.probador.deletion.EstadoEliminacion
+import pe.modaviva.app.ui.probador.deletion.MotivoFallo
+import pe.modaviva.app.ui.probador.deletion.fechaConstancia
 import java.time.Instant
 import java.time.ZoneId
 

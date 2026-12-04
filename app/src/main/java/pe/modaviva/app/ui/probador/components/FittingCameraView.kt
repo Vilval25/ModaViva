@@ -1,4 +1,4 @@
-package pe.modaviva.app.ui.fitting.components
+package pe.modaviva.app.ui.probador.components
 
 import android.graphics.Bitmap
 import android.graphics.Matrix
@@ -47,8 +47,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import pe.modaviva.app.R
 
 /**

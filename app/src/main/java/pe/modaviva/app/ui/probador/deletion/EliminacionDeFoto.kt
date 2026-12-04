@@ -1,4 +1,4 @@
-package pe.modaviva.app.ui.fitting.deletion
+package pe.modaviva.app.ui.probador.deletion
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow

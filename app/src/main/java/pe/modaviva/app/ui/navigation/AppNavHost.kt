@@ -77,10 +77,10 @@ import pe.modaviva.app.ui.favorites.Favoritos
 import pe.modaviva.app.ui.favorites.FavoritesScreen
 import pe.modaviva.app.ui.favorites.LocalFavoritos
 import pe.modaviva.app.ui.favorites.MarcarFavoritoViewModel
-import pe.modaviva.app.ui.fitting.FittingTab
+import pe.modaviva.app.ui.probador.ProbadorScreen
 import pe.modaviva.app.ui.home.HomeScreen
 import pe.modaviva.app.ui.notifications.NotificationsScreen
-import pe.modaviva.app.ui.fitting.deletion.ConstanciaEliminacionScreen
+import pe.modaviva.app.ui.probador.deletion.ConstanciaEliminacionScreen
 import pe.modaviva.app.ui.components.MvScreen
 import pe.modaviva.app.domain.model.ConstanciaEliminacionFoto
 import pe.modaviva.app.domain.model.TipoNotificacion
@@ -337,7 +337,7 @@ private fun NavGraphBuilder.topLevelGraph(
         PaymentMethodsScreen(onBack = { navController.popBackStack() })
     }
     composable(TopLevelDestination.FITTING.route) {
-        FittingTab(
+        ProbadorScreen(
             onLoginClick = { navController.navigate(Routes.LOGIN) },
             onRegisterClick = { navController.navigate(Routes.REGISTER) },
             onExploreClick = {

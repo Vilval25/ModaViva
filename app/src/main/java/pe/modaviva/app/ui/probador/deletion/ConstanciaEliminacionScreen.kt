@@ -1,4 +1,4 @@
-package pe.modaviva.app.ui.fitting.deletion
+package pe.modaviva.app.ui.probador.deletion
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

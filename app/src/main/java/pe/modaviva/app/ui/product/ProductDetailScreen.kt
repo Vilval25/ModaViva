@@ -67,7 +67,8 @@ import pe.modaviva.app.ui.product.components.ProductSizeAndQuantitySection
 import pe.modaviva.app.ui.product.components.SizeGuideBottomSheet
 import pe.modaviva.app.ui.product.components.ComoCalculamosTallaSheet
 import pe.modaviva.app.ui.product.components.EntregaEstimadaCard
-import pe.modaviva.app.ui.product.components.VirtualTryOnSheet
+import pe.modaviva.app.ui.probador.PruebaVirtualViewModel
+import pe.modaviva.app.ui.probador.components.PruebaVirtualSheet
 import pe.modaviva.app.ui.stock.StockViewModel
 import java.time.Instant
 
@@ -81,6 +82,7 @@ fun ProductDetailScreen(
     onChatClick: (String) -> Unit = {},
     viewModel: ProductDetailViewModel = hiltViewModel(),
     stockViewModel: StockViewModel = hiltViewModel(),
+    pruebaVirtualViewModel: PruebaVirtualViewModel = hiltViewModel(),
 ) {
     val prenda by viewModel
         .obtenerPrenda(codigo)
@@ -88,13 +90,13 @@ fun ProductDetailScreen(
 
     val currentUser by viewModel.currentUser.collectAsStateWithLifecycle()
     val tieneConsentimiento = currentUser?.tieneConsentimientoProbador == true
-    val disabledCategories by viewModel.disabledCategories.collectAsStateWithLifecycle()
-    val prendaHabilitada = remember(prenda, disabledCategories) {
-        prenda?.let { viewModel.isPrendaHabilitadaParaProbador(it) } ?: true
+    val categoriasDeshabilitadas by pruebaVirtualViewModel.categoriasDeshabilitadas.collectAsStateWithLifecycle()
+    val prendaHabilitada = remember(prenda, categoriasDeshabilitadas) {
+        prenda?.let { pruebaVirtualViewModel.esPrendaHabilitada(it) } ?: true
     }
     val cartItemCount by viewModel.cartItemCount.collectAsStateWithLifecycle()
-    val tryOnState by viewModel.tryOnState.collectAsStateWithLifecycle()
-    val usoProbadorHoy by viewModel.usoProbadorHoy.collectAsStateWithLifecycle()
+    val estadoPrueba by pruebaVirtualViewModel.estadoPrueba.collectAsStateWithLifecycle()
+    val usoProbadorHoy by pruebaVirtualViewModel.usoProbadorHoy.collectAsStateWithLifecycle()
     val envioEstimado by viewModel.envioEstimado.collectAsStateWithLifecycle()
 
     // HU-12 CA-04: mientras esta prenda está a la vista, el resultado se muestra aquí mismo y
@@ -110,7 +112,7 @@ fun ProductDetailScreen(
     val stock by stockViewModel.stock.collectAsState()
 
     val recomendacionTalla = remember(prenda, currentUser) {
-        prenda?.let { viewModel.calcularRecomendacionTalla(it) } ?: RecomendacionTalla.SinDatosSuficientes
+        prenda?.let { pruebaVirtualViewModel.calcularRecomendacionTalla(it) } ?: RecomendacionTalla.SinDatosSuficientes
     }
 
     var tallaSeleccionada by remember { mutableStateOf<String?>(null) }
@@ -124,7 +126,7 @@ fun ProductDetailScreen(
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
-        viewModel.mensajes.collect { snackbarHostState.showSnackbar(it) }
+        pruebaVirtualViewModel.mensajes.collect { snackbarHostState.showSnackbar(it) }
     }
 
     LaunchedEffect(codigo) { stockViewModel.escucharPrenda(codigo) }
@@ -311,7 +313,7 @@ fun ProductDetailScreen(
                     bloqueo = bloqueo,
                     usoHoy = usoProbadorHoy,
                     onTryOnClick = {
-                        tallaSeleccionada?.let { talla -> viewModel.iniciarPruebaVirtual(item, talla) }
+                        tallaSeleccionada?.let { talla -> pruebaVirtualViewModel.iniciarPruebaVirtual(item, talla) }
                     },
                 )
 
@@ -363,19 +365,19 @@ fun ProductDetailScreen(
         )
     }
 
-    VirtualTryOnSheet(
-        state = tryOnState,
+    PruebaVirtualSheet(
+        estado = estadoPrueba,
         prendaNombre = item.nombre,
         tallaSeleccionada = tallaSeleccionada,
-        onDismiss = viewModel::cerrarPruebaVirtual,
+        onDismiss = pruebaVirtualViewModel::cerrarPruebaVirtual,
         recomendacion = recomendacionTalla,
-        onRetry = { tallaSeleccionada?.let { viewModel.iniciarPruebaVirtual(item, it) } },
-        onRegenerate = { tallaSeleccionada?.let { viewModel.iniciarPruebaVirtual(item, it, forzarRegeneracion = true) } },
-        onGuardar = { viewModel.gestionarResultado(item.codigo, guardar = true) },
-        onDescartar = { viewModel.gestionarResultado(item.codigo, guardar = false) },
+        onRetry = { tallaSeleccionada?.let { pruebaVirtualViewModel.iniciarPruebaVirtual(item, it) } },
+        onRegenerate = { tallaSeleccionada?.let { pruebaVirtualViewModel.iniciarPruebaVirtual(item, it, forzarRegeneracion = true) } },
+        onGuardar = { pruebaVirtualViewModel.gestionarResultado(item.codigo, guardar = true) },
+        onDescartar = { pruebaVirtualViewModel.gestionarResultado(item.codigo, guardar = false) },
         onAddToCartClick = {
             val talla = tallaSeleccionada
-            viewModel.cerrarPruebaVirtual()
+            pruebaVirtualViewModel.cerrarPruebaVirtual()
             if (talla != null && buttonEnabled) {
                 viewModel.agregarAlCarrito(
                     prenda = item,

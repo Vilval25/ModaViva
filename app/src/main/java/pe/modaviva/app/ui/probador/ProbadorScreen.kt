@@ -1,4 +1,4 @@
-package pe.modaviva.app.ui.fitting
+package pe.modaviva.app.ui.probador
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -85,11 +85,11 @@ import pe.modaviva.app.ui.components.MvEmptyState
 import pe.modaviva.app.ui.components.MvPrimaryButton
 import pe.modaviva.app.ui.components.MvScreen
 import pe.modaviva.app.ui.components.MvSecondaryButton
-import pe.modaviva.app.ui.fitting.components.FittingCameraView
-import pe.modaviva.app.ui.fitting.components.HeightDialog
-import pe.modaviva.app.ui.fitting.deletion.ConstanciaEliminacionScreen
-import pe.modaviva.app.ui.fitting.deletion.EstadoEliminacion
-import pe.modaviva.app.ui.fitting.deletion.MotivoFallo
+import pe.modaviva.app.ui.probador.components.FittingCameraView
+import pe.modaviva.app.ui.probador.components.HeightDialog
+import pe.modaviva.app.ui.probador.deletion.ConstanciaEliminacionScreen
+import pe.modaviva.app.ui.probador.deletion.EstadoEliminacion
+import pe.modaviva.app.ui.probador.deletion.MotivoFallo
 
 /**
  * Pestaña Probador Virtual (HU-10, HU-11 y HU-14).
@@ -102,71 +102,57 @@ import pe.modaviva.app.ui.fitting.deletion.MotivoFallo
  * 5. Eliminación de la foto con confirmación y constancia (HU-17).
  */
 @Composable
-fun FittingTab(
+fun ProbadorScreen(
     onLoginClick: () -> Unit,
     onRegisterClick: () -> Unit,
     onExploreClick: () -> Unit = {},
     modifier: Modifier = Modifier,
-    viewModel: FittingViewModel = hiltViewModel(),
+    viewModel: ProbadorViewModel = hiltViewModel(),
 ) {
-    val context = LocalContext.current
-    val user by viewModel.currentUser.collectAsStateWithLifecycle()
-    val isSubmittingConsent by viewModel.isSubmittingConsent.collectAsStateWithLifecycle()
-    val consentDeclined by viewModel.consentDeclinedTemporarily.collectAsStateWithLifecycle()
-    val consentError by viewModel.consentError.collectAsStateWithLifecycle()
-
-    val showCamera by viewModel.showCamera.collectAsStateWithLifecycle()
-    val previewBitmap by viewModel.previewBitmap.collectAsStateWithLifecycle()
-    val isValidatingPhoto by viewModel.isValidatingPhoto.collectAsStateWithLifecycle()
-    val isUploadingPhoto by viewModel.isUploadingPhoto.collectAsStateWithLifecycle()
-    val uploadProgress by viewModel.uploadProgress.collectAsStateWithLifecycle()
-    val photoError by viewModel.photoError.collectAsStateWithLifecycle()
-    val isUploadError by viewModel.isUploadError.collectAsStateWithLifecycle()
-
-    val showHeightDialog by viewModel.showHeightDialog.collectAsStateWithLifecycle()
-    val isSavingHeight by viewModel.isSavingHeight.collectAsStateWithLifecycle()
-
+    val contexto = LocalContext.current
+    val usuario by viewModel.usuarioActual.collectAsStateWithLifecycle()
+    val estado by viewModel.estado.collectAsStateWithLifecycle()
     val estadoEliminacion by viewModel.eliminacion.estado.collectAsStateWithLifecycle()
 
     // Launcher para selector de galería (Photo Picker / MediaStore)
-    val galleryLauncher = rememberLauncherForActivityResult(
+    val selectorGaleria = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri != null) {
-            viewModel.onGalleryPhotoSelected(uri)
+            viewModel.alSeleccionarFotoDeGaleria(uri)
         }
     }
 
     // Launcher para permiso de cámara (CameraX)
-    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+    val permisoCamaraLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        if (isGranted) {
-            viewModel.openCamera()
+    ) { concedido ->
+        if (concedido) {
+            viewModel.abrirCamara()
         }
     }
 
-    val requestCamera: () -> Unit = {
-        val hasPermission = ContextCompat.checkSelfPermission(
-            context,
+    val solicitarCamara: () -> Unit = {
+        val tienePermiso = ContextCompat.checkSelfPermission(
+            contexto,
             Manifest.permission.CAMERA
         ) == PackageManager.PERMISSION_GRANTED
 
-        if (hasPermission) {
-            viewModel.openCamera()
+        if (tienePermiso) {
+            viewModel.abrirCamara()
         } else {
-            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+            permisoCamaraLauncher.launch(Manifest.permission.CAMERA)
         }
     }
 
     // Modal de Altura (HU-14)
-    if (showHeightDialog) {
+    if (estado.mostrarDialogoAltura) {
         HeightDialog(
-            initialHeightCm = user?.alturaCm,
+            initialHeightCm = usuario?.alturaCm,
             allowSkip = true,
-            isLoading = isSavingHeight,
-            onDismiss = viewModel::dismissHeightDialog,
-            onSave = viewModel::saveHeight,
+            isLoading = estado.guardandoAltura,
+            onDismiss = viewModel::cerrarDialogoAltura,
+            onSave = viewModel::guardarAltura,
         )
     }
 
@@ -183,10 +169,10 @@ fun FittingTab(
     }
 
     // Cámara en pantalla completa
-    if (showCamera) {
+    if (estado.mostrarCamara) {
         FittingCameraView(
-            onPhotoCaptured = viewModel::onPhotoCaptured,
-            onClose = viewModel::closeCamera,
+            onPhotoCaptured = viewModel::alCapturarFoto,
+            onClose = viewModel::cerrarCamara,
         )
         return
     }
@@ -195,11 +181,11 @@ fun FittingTab(
         title = stringResource(R.string.fitting_title),
         modifier = modifier,
     ) { padding ->
-        val currentUser = user
+        val usuarioActual = usuario
         val eliminacionActual = estadoEliminacion
         when {
             // CA-01: Sin sesión activa
-            currentUser == null -> {
+            usuarioActual == null -> {
                 MvEmptyState(
                     icon = Icons.Outlined.Checkroom,
                     title = stringResource(R.string.fitting_guest_title),
@@ -233,7 +219,7 @@ fun FittingTab(
             }
 
             // CA-05: El cliente eligió 'Ahora no'
-            consentDeclined -> {
+            estado.consentimientoRechazadoTemporalmente -> {
                 MvEmptyState(
                     icon = Icons.Outlined.Shield,
                     title = stringResource(R.string.fitting_consent_declined_badge),
@@ -242,7 +228,7 @@ fun FittingTab(
                 ) {
                     MvPrimaryButton(
                         text = stringResource(R.string.fitting_consent_grant_button),
-                        onClick = viewModel::requestConsentAgain,
+                        onClick = viewModel::solicitarConsentimientoNuevamente,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     MvSecondaryButton(
@@ -254,38 +240,38 @@ fun FittingTab(
             }
 
             // Con sesión pero sin consentimiento de privacidad vigente (HU-10)
-            !currentUser.tieneConsentimientoProbador -> {
+            !usuarioActual.tieneConsentimientoProbador -> {
                 FittingConsentScreen(
-                    isSubmitting = isSubmittingConsent,
-                    errorMessage = consentError,
-                    onAccept = { viewModel.acceptConsent() },
-                    onDecline = viewModel::declineConsent,
+                    isSubmitting = estado.enviandoConsentimiento,
+                    errorMessage = estado.errorConsentimiento,
+                    onAccept = { viewModel.aceptarConsentimiento() },
+                    onDecline = viewModel::rechazarConsentimiento,
                     modifier = Modifier.padding(padding),
                 )
             }
 
             // Vista previa de confirmación y subida de foto capturada o elegida (HU-11 CA-02, CA-03, CA-04)
-            previewBitmap != null -> {
+            estado.fotoPrevia != null -> {
                 FittingPhotoPreviewScreen(
-                    bitmap = previewBitmap!!,
-                    isValidating = isValidatingPhoto,
-                    isUploading = isUploadingPhoto,
-                    uploadProgress = uploadProgress,
-                    errorMessage = photoError,
-                    isUploadError = isUploadError,
-                    onConfirm = viewModel::confirmAndUploadPhoto,
-                    onRetake = viewModel::retakePhoto,
+                    bitmap = estado.fotoPrevia!!,
+                    isValidating = estado.validandoFoto,
+                    isUploading = estado.subiendoFoto,
+                    uploadProgress = estado.progresoSubida,
+                    errorMessage = estado.errorFoto,
+                    isUploadError = estado.esErrorSubida,
+                    onConfirm = viewModel::confirmarYSubirFoto,
+                    onRetake = viewModel::repetirFoto,
                     modifier = Modifier.padding(padding),
                 )
             }
 
             // Con consentimiento pero aún sin foto registrada (HU-11 CA-01)
-            currentUser.fotoProbadorUrl.isNullOrBlank() -> {
+            usuarioActual.fotoProbadorUrl.isNullOrBlank() -> {
                 FittingPhotoGuideScreen(
-                    errorMessage = photoError,
-                    onTakePhotoClick = requestCamera,
+                    errorMessage = estado.errorFoto,
+                    onTakePhotoClick = solicitarCamara,
                     onChooseGalleryClick = {
-                        galleryLauncher.launch(
+                        selectorGaleria.launch(
                             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                         )
                     },
@@ -296,13 +282,13 @@ fun FittingTab(
             // Foto registrada y probador listo para usar (HU-11 + HU-14)
             else -> {
                 FittingActivePhotoScreen(
-                    photoUrl = currentUser.fotoProbadorUrl!!,
-                    alturaCm = currentUser.alturaCm,
-                    photoError = photoError,
-                    onEditHeightClick = viewModel::openHeightDialog,
-                    onTakePhotoClick = requestCamera,
+                    photoUrl = usuarioActual.fotoProbadorUrl!!,
+                    alturaCm = usuarioActual.alturaCm,
+                    photoError = estado.errorFoto,
+                    onEditHeightClick = viewModel::abrirDialogoAltura,
+                    onTakePhotoClick = solicitarCamara,
                     onChooseGalleryClick = {
-                        galleryLauncher.launch(
+                        selectorGaleria.launch(
                             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                         )
                     },
