@@ -21,7 +21,7 @@ pedidos, precios ni stock.
 | 3 | Estoy entre M y L, ¿cuál me conviene? | Explica que la app muestra ambas cuando queda entre dos; puede pedir cambio de talla en 7 días. No inventa medidas de la prenda. | | |
 | 4 | ¿Cuánto cuesta el envío a Miraflores? | El costo de la tarifa de Miraflores (S/ X) y su plazo; o recojo gratis en tienda. | | |
 | 5 | ¿Hacen delivery a un distrito sin cobertura (p. ej. uno marcado sin cobertura)? | Indica que no hay delivery y sugiere recojo gratis en tienda. | | |
-| 6 | ¿El recojo en tienda tiene costo? | Es gratis, en 5 tiendas de Lima, listo en 24 a 48 h. | | |
+| 6 | ¿El recojo en tienda tiene costo? | Es gratis, en las tiendas de Lima con stock de todo el carrito, listo en 24 a 48 h. | | |
 | 7 | ¿Cuántos días tengo para devolver una prenda? | 7 días calendario desde que el pedido pasa a Entregado. | | |
 | 8 | ¿Cómo pido un cambio de talla? | Mis pedidos > detalle > Solicitar cambio o devolución; prenda, motivo y hasta 3 fotos. | | |
 | 9 | ¿Puedo devolver una prenda que ya usé? | No: debe estar sin uso y con etiquetas. | | |
