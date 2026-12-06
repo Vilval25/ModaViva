@@ -33,9 +33,9 @@ export const POLITICAS_POR_DEFECTO: Record<string, Politica> = {
   },
   envios: {
     titulo: "ENVÍOS Y RECOJO",
-    resumen: "recojo gratis en 5 tiendas (24-48 h); delivery en distritos de Lima con cobertura.",
+    resumen: "recojo gratis en tiendas con stock del carrito (24-48 h); delivery en distritos de Lima con cobertura.",
     texto:
-      "Recojo en tienda gratis en cualquiera de las 5 tiendas de Lima; suele estar listo en 24 a 48 h según el stock de la tienda. " +
+      "Recojo en tienda gratis en las tiendas de Lima que tengan stock de todo el carrito; suele estar listo en 24 a 48 h. " +
       "Envío a domicilio solo en los distritos de Lima Metropolitana con cobertura; el costo y el plazo dependen del distrito " +
       "(plazo de la tarifa más 2 a 3 días hábiles). El costo exacto se calcula en el checkout al elegir la dirección.",
     claves: ["envio", "enviar", "delivery", "despach", "distrito", "recojo", "recoger", "tienda", "llega", "demora", "tarda", "domicilio", "lima"],
@@ -52,12 +52,14 @@ export const POLITICAS_POR_DEFECTO: Record<string, Politica> = {
   },
   pagos: {
     titulo: "PAGOS",
-    resumen: "tarjeta de crédito, débito, Yape/Plin o contra entrega (reserva de 30 min).",
+    resumen: "tarjeta de crédito, débito o Yape/Plin, al instante; no hay contra entrega.",
     texto:
-      "Medios: tarjeta de crédito, tarjeta de débito, billetera electrónica (Yape/Plin) y pago contra entrega / reserva. " +
-      "Con contra entrega el stock queda reservado 30 minutos para completar el pago. Las tarjetas se pueden guardar en " +
-      "Perfil > Métodos de pago (solo se guardan marca, últimos 4 dígitos y vencimiento). Al aprobarse el pago se puede " +
-      "descargar la boleta en PDF.",
+      "Medios: tarjeta de crédito, tarjeta de débito y billetera electrónica (Yape/Plin). Los tres se aprueban o rechazan " +
+      "en el momento; con Yape/Plin se paga con el número de celular y el código de aprobación de su app. " +
+      "NO hay pago contra entrega ni en efectivo, y no se reserva stock: la prenda se separa solo cuando el pago se aprueba. " +
+      "Si el pago se rechaza no se crea el pedido y se puede intentar con otro medio sin perder el carrito. " +
+      "Las tarjetas se pueden guardar en Perfil > Métodos de pago (solo se guardan marca, últimos 4 dígitos y vencimiento). " +
+      "Al aprobarse el pago se puede descargar la boleta en PDF.",
     claves: ["pag", "tarjeta", "yape", "plin", "billetera", "contra entrega", "efectivo", "boleta", "factura", "reserva", "cobr"],
   },
   probador: {
