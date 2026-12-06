@@ -75,7 +75,7 @@ estos archivos al cerrar cada hito; entre hitos no se edita.
 | [HU-24 — Solicitud de cambio o devolución](HU-24-solicitud-de-cambio-o-devolucion.md) | E6 | Rojas | SEM 14 | 7/7 |
 | [HU-25 — Dashboard personal del cliente](HU-25-dashboard-personal-del-cliente.md) | E7 | Perez | SEM 14 | 5/5 |
 | [HU-26 — Recomendador de prendas](HU-26-recomendador-de-prendas.md) | E7 | Vila | SEM 15 | 0/5 |
-| [HU-27 — Chatbot de soporte con IA](HU-27-chatbot-de-soporte-con-ia.md) | E7 | Rojas | SEM 15 | 0/5 |
+| [HU-27 — Chatbot de soporte con IA](HU-27-chatbot-de-soporte-con-ia.md) | E7 | Rojas | SEM 15 | 5/5 |
 | [HU-28 — Publicación en Google Play Store](HU-28-publicacion-en-google-play-store.md) | E8 | Perez | SEM 13 – SEM 15 | 0/6 |
 
 ## Cambios pendientes de llevar al Excel
