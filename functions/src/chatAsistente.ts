@@ -1,5 +1,6 @@
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { defineSecret } from "firebase-functions/params";
+import { logger } from "firebase-functions/v2";
 import { getApps, initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { cargarPoliticas, politicasParaConsulta } from "./politicasTienda.js";
@@ -48,6 +49,7 @@ interface GroqResponse {
     message?: {
       content?: string;
     };
+    finish_reason?: string;
   }>;
   error?: {
     message?: string;
@@ -274,7 +276,7 @@ export const chatAsistente = onCall(
         (prendaActual.medidas ? ` | Medidas: ${JSON.stringify(prendaActual.medidas)}` : "")
       : "";
 
-    const systemPrompt = `Eres el Asistente Virtual de ModaViva (Lima, Perú). Responde en español, breve y práctico (máx 120 palabras).
+    const systemPrompt = `Eres el Asistente Virtual de ModaViva (Lima, Perú). Responde en español, breve y práctico (máx 120 palabras), en texto plano sin Markdown (sin asteriscos ni #); para listas usa guiones.
 TEMAS: tallas, envíos y recojo, cambios y devoluciones, pagos, el probador virtual, prendas del catálogo y los pedidos del cliente.
 REGLAS:
 - Responde SOLO con la información de POLÍTICAS, ENVÍOS, PEDIDOS y CATÁLOGO de abajo; nunca inventes precios, stock, prendas, pedidos, plazos ni políticas.
@@ -314,7 +316,9 @@ ${resumenCatalogo}`;
         model: modelo.id,
         messages: mensajesApi,
         temperature: 0.35,
-        max_tokens: modelo.reasoning ? 800 : 400,
+        // Holgura para que el razonamiento previo del modelo no corte la respuesta a la mitad;
+        // el largo real lo limita el prompt (máx 120 palabras).
+        max_tokens: modelo.reasoning ? 1500 : 1200,
       };
       if (modelo.reasoning) {
         payload.reasoning_effort = "low";
@@ -342,10 +346,19 @@ ${resumenCatalogo}`;
     }
 
     let groqRes: Response | null = null;
+    let groqJson: GroqResponse = {};
     for (const modelo of GROQ_MODELS) {
       const res = await llamarGroq(modelo);
       groqRes = res;
-      if (res.ok) break;
+      groqJson = (await res.json().catch(() => ({}))) as GroqResponse;
+      if (res.ok) {
+        const fin = groqJson.choices?.[0]?.finish_reason;
+        logger.info("chatAsistente: respuesta del modelo", { modelo: modelo.id, fin });
+        // Respuesta cortada por falta de tokens: se prueba con el siguiente modelo.
+        if (fin === "length" && modelo !== GROQ_MODELS[GROQ_MODELS.length - 1]) continue;
+        break;
+      }
+      logger.warn("chatAsistente: el modelo no respondió", { modelo: modelo.id, status: res.status });
       if (res.status !== 400 && res.status !== 404 && res.status !== 429 && res.status !== 413) {
         break;
       }
@@ -355,7 +368,6 @@ ${resumenCatalogo}`;
       throw new HttpsError("internal", "No se pudo contactar con el asistente.");
     }
 
-    const groqJson = (await groqRes.json().catch(() => ({}))) as GroqResponse;
     if (!groqRes.ok) {
       if (groqRes.status === 429) {
         throw new HttpsError(
@@ -370,8 +382,13 @@ ${resumenCatalogo}`;
     }
 
     const rawRespuesta = groqJson.choices?.[0]?.message?.content ?? "";
+    // La app muestra texto plano: se quitan el razonamiento y las marcas de Markdown (**, ##).
     const respuesta =
-      rawRespuesta.replace(/<think>[\s\S]*?<\/think>/gi, "").trim() ||
+      rawRespuesta
+        .replace(/<think>[\s\S]*?(<\/think>|$)/gi, "")
+        .replace(/\*\*|__/g, "")
+        .replace(/^#{1,6}\s+/gm, "")
+        .trim() ||
       "Lo siento, no pude generar una respuesta en este momento.";
 
     const prendasSugeridas = catalogo
